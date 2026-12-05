@@ -2,13 +2,13 @@ import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n";
 
 const categoryColors = [
-  "text-foreground/80 border-white/10 bg-white/3",
+  "text-foreground/80 border-foreground/10 bg-foreground/3",
   "text-primary/80 border-primary/20 bg-primary/5",
   "text-secondary/80 border-secondary/20 bg-secondary/5",
   "text-accent/80 border-accent/20 bg-accent/5",
   "text-secondary/80 border-secondary/20 bg-secondary/5",
   "text-primary/80 border-primary/20 bg-primary/5",
-  "text-foreground/80 border-white/10 bg-white/3",
+  "text-foreground/80 border-foreground/10 bg-foreground/3",
   "text-accent/80 border-accent/20 bg-accent/5",
 ];
 
@@ -27,7 +27,7 @@ export default function Skills() {
   const { t } = useLanguage();
 
   return (
-    <section id="skills" className="py-24 bg-white/[0.015] border-y border-white/5">
+    <section id="skills" className="py-24 bg-foreground/[0.015] border-y border-foreground/5">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -50,7 +50,7 @@ export default function Skills() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.05 }}
-              className="glass-card rounded-xl p-4 border border-white/6"
+              className="glass-card rounded-xl p-4 border border-foreground/6"
             >
               <h3 className={`text-[11px] font-bold uppercase tracking-widest mb-3 ${headingColors[i] ?? "text-foreground/60"}`}>
                 {cat.name}

@@ -90,7 +90,7 @@ export default function Stats() {
   ];
 
   return (
-    <section className="py-14 border-y border-white/5 bg-white/[0.02]">
+    <section className="py-14 border-y border-foreground/5 bg-foreground/[0.02]">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.p
           initial={{ opacity: 0 }}
@@ -111,7 +111,7 @@ export default function Stats() {
               transition={{ delay: i * 0.08, duration: 0.45 }}
               className={`flex flex-col items-center text-center py-2 ${
                 i !== 0
-                  ? (isRtl ? "sm:border-r" : "sm:border-l") + " border-white/5"
+                  ? (isRtl ? "sm:border-r" : "sm:border-l") + " border-foreground/5"
                   : ""
               } ${i === 4 ? "col-span-2 sm:col-span-1" : ""}`}
             >

@@ -13,11 +13,11 @@
 
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
-  --color-card-border: hsl(var(--card-border));
+  --color-card-border: var(--card-border);
 
   --color-popover: hsl(var(--popover));
   --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-popover-border: hsl(var(--popover-border));
+  --color-popover-border: var(--popover-border);
 
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
@@ -79,11 +79,84 @@
   }
 }
 
+/* ============================================================================
+   LIGHT THEME (default)
+   Navy text + gold accent on a clean near-white canvas.
+   ========================================================================= */
 :root {
+  color-scheme: light;
+
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'JetBrains Mono', 'Fira Code', Menlo, monospace;
   --radius: .5rem;
+
+  --background: 210 40% 99%;
+  --foreground: 222 47% 12%;
+
+  --border: 218 25% 88%;
+  --input: 218 25% 86%;
+  --ring: 43 84% 40%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 12%;
+  --card-border: 218 25% 88%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 12%;
+  --popover-border: 218 25% 88%;
+
+  --primary: 43 84% 40%;
+  --primary-foreground: 0 0% 100%;
+  --primary-border: 43 84% 33%;
+
+  --secondary: 35 78% 42%;
+  --secondary-foreground: 0 0% 100%;
+  --secondary-border: 35 78% 35%;
+
+  --muted: 218 30% 95%;
+  --muted-foreground: 218 16% 38%;
+  --muted-border: 218 25% 86%;
+
+  --accent: 239 84% 60%;
+  --accent-foreground: 0 0% 100%;
+  --accent-border: 239 84% 52%;
+
+  --destructive: 0 62.8% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: 0 62.8% 35%;
+
+  --chart-1: 43 84% 44%;
+  --chart-2: 35 78% 42%;
+  --chart-3: 239 84% 60%;
+  --chart-4: 160 50% 35%;
+  --chart-5: 28 88% 45%;
+
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 222 47% 12%;
+  --sidebar-border: 218 25% 88%;
+  --sidebar-primary: 43 84% 40%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 218 30% 95%;
+  --sidebar-accent-foreground: 222 47% 12%;
+  --sidebar-ring: 43 84% 40%;
+
+  /* Surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --glass-shadow: 0 2px 16px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  --nav-bg: rgba(255, 255, 255, 0.72);
+  --nav-bg-scrolled: rgba(255, 255, 255, 0.93);
+  --nav-border: rgba(15, 23, 42, 0.08);
+  --nav-shadow: rgba(15, 23, 42, 0.08);
+}
+
+/* ============================================================================
+   DARK THEME — the original navy + gold identity
+   ========================================================================= */
+.dark {
+  color-scheme: dark;
 
   --background: 222 47% 4%;
   --foreground: 213 31% 95%;
@@ -134,6 +207,16 @@
   --sidebar-accent: 218 32% 11%;
   --sidebar-accent-foreground: 213 31% 95%;
   --sidebar-ring: 43 84% 48%;
+
+  /* Surfaces */
+  --glass-bg: rgba(8, 15, 30, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 2px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --nav-bg: rgba(5, 11, 22, 0.65);
+  --nav-bg-scrolled: rgba(5, 11, 22, 0.92);
+  --nav-border: rgba(255, 255, 255, 0.07);
+  --nav-shadow: rgba(0, 0, 0, 0.5);
 }
 
 html[dir="rtl"] {
@@ -162,13 +245,27 @@ html[dir="rtl"] {
 
 /*
   glass-card: NO backdrop-filter (removed — very expensive GPU op on 20+ cards).
-  Use a solid semi-transparent background instead — same look, zero GPU cost.
+  Solid themed surface instead — same look, zero GPU cost.
 */
 .glass-card {
-  background: rgba(8, 15, 30, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: 0.75rem;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Fixed navbar surface — themed, blur kept only here (one element). */
+.navbar-surface {
+  background: var(--nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+}
+.navbar-surface[data-scrolled="true"] {
+  background: var(--nav-bg-scrolled);
+  border-bottom-color: var(--nav-border);
+  box-shadow: 0 1px 30px var(--nav-shadow);
 }
 
 /* Gold → Amber gradient text */
@@ -183,4 +280,18 @@ html[dir="rtl"] {
     linear-gradient(rgba(212, 163, 24, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(212, 163, 24, 0.035) 1px, transparent 1px);
   background-size: 72px 72px;
+}
+
+/* Respect the OS-level motion preference everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

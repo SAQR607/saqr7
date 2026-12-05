@@ -49,7 +49,7 @@ export default function Expertise() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className={`glass-card rounded-2xl p-6 border border-white/6 ${style.border} transition-colors duration-300 flex flex-col gap-4`}
+                className={`glass-card rounded-2xl p-6 border border-foreground/6 ${style.border} transition-colors duration-300 flex flex-col gap-4`}
               >
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${style.icon}`}>
                   <Icon className="w-5 h-5" />

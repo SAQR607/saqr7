@@ -37,9 +37,9 @@ export default function About() {
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
               whileHover={{ y: -6 }}
-              className="glass-card p-6 rounded-2xl border border-white/5 hover:border-primary/30 transition-colors group"
+              className="glass-card p-6 rounded-2xl border border-foreground/5 hover:border-primary/30 transition-colors group"
             >
-              <div className={`w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform ${card.color}`}>
+              <div className={`w-12 h-12 rounded-xl bg-foreground/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform ${card.color}`}>
                 <card.icon className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-semibold mb-2">{card.title}</h3>

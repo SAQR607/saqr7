@@ -32,7 +32,7 @@ export default function FloatingContact() {
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
-                className="glass-card px-3 py-1.5 rounded-full text-xs font-semibold text-foreground border border-white/10 whitespace-nowrap shadow-lg"
+                className="glass-card px-3 py-1.5 rounded-full text-xs font-semibold text-foreground border border-foreground/10 whitespace-nowrap shadow-lg"
               >
                 {tooltip}
               </motion.div>

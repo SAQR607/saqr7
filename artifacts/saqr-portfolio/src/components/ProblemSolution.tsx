@@ -34,10 +34,10 @@ export default function ProblemSolution() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className="glass-card rounded-2xl border border-white/8 overflow-hidden"
+              className="glass-card rounded-2xl border border-foreground/8 overflow-hidden"
             >
               {/* Problem row */}
-              <div className="flex items-start gap-3 p-5 border-b border-white/5 bg-red-500/5">
+              <div className="flex items-start gap-3 p-5 border-b border-foreground/5 bg-red-500/5">
                 <AlertCircle className="w-5 h-5 text-red-400/80 shrink-0 mt-0.5" />
                 <p className="text-sm text-foreground/75 leading-relaxed">{item.problem}</p>
               </div>

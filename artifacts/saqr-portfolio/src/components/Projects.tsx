@@ -59,21 +59,21 @@ export default function Projects() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className="glass-card rounded-2xl border border-white/6 hover:border-white/12 transition-colors duration-300 overflow-hidden flex flex-col"
+                className="glass-card rounded-2xl border border-foreground/6 hover:border-foreground/12 transition-colors duration-300 overflow-hidden flex flex-col"
               >
                 {/* Visual header */}
                 <div className={`relative h-32 bg-gradient-to-br ${visual.gradient} flex items-center justify-center overflow-hidden`}>
                   <div className="absolute top-3.5 start-4 flex gap-1.5">
-                    <div className="w-2 h-2 rounded-full bg-white/12" />
-                    <div className="w-2 h-2 rounded-full bg-white/12" />
-                    <div className="w-2 h-2 rounded-full bg-white/12" />
+                    <div className="w-2 h-2 rounded-full bg-foreground/12" />
+                    <div className="w-2 h-2 rounded-full bg-foreground/12" />
+                    <div className="w-2 h-2 rounded-full bg-foreground/12" />
                   </div>
 
-                  <Icon className="w-14 h-14 text-white/15" strokeWidth={1} />
+                  <Icon className="w-14 h-14 text-foreground/15" strokeWidth={1} />
 
                   <div className="absolute bottom-3.5 start-4 end-4 space-y-1.5">
-                    <div className="h-1 bg-white/8 rounded-full w-3/4" />
-                    <div className="h-1 bg-white/8 rounded-full w-1/2" />
+                    <div className="h-1 bg-foreground/8 rounded-full w-3/4" />
+                    <div className="h-1 bg-foreground/8 rounded-full w-1/2" />
                   </div>
 
                   <div className="absolute top-3 end-4">
@@ -91,7 +91,7 @@ export default function Projects() {
                   </div>
 
                   {"outcome" in project && project.outcome && (
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/3 border border-white/6">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-foreground/3 border border-foreground/6">
                       <div className={`w-1.5 h-1.5 rounded-full ${visual.dot}`} />
                       <span className="text-xs font-semibold text-foreground/70">{project.outcome as string}</span>
                     </div>
@@ -101,7 +101,7 @@ export default function Projects() {
                     {project.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-[11px] font-mono px-2 py-0.5 rounded bg-white/4 text-muted-foreground/60 border border-white/6"
+                        className="text-[11px] font-mono px-2 py-0.5 rounded bg-foreground/4 text-muted-foreground/60 border border-foreground/6"
                       >
                         {tag}
                       </span>
@@ -112,7 +112,7 @@ export default function Projects() {
                     asChild
                     variant="outline"
                     size="sm"
-                    className="rounded-full border-white/10 hover:border-primary/40 hover:text-primary transition-all mt-auto text-xs"
+                    className="rounded-full border-foreground/10 hover:border-primary/40 hover:text-primary transition-all mt-auto text-xs"
                   >
                     <a href="#contact">{t.projects.viewBtn}</a>
                   </Button>

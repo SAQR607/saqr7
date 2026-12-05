@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, createContext } from "react";
+import { useState, useEffect, useContext, useMemo, createContext } from "react";
 
 export const translations = {
   en: {
@@ -20,6 +20,8 @@ export const translations = {
         "From scalable backend systems and end-to-end workflow automation to practical technical education — I deliver complete, production-ready solutions that actually work.",
       primaryCta: "Start a Conversation",
       secondaryCta: "View Projects",
+      floatingBadge: "Dev · Automation · Education",
+      studentsBadge: "500+ Students Trained",
       roles: ["Software Engineer", "Automation Architect", "Backend Developer", "Technical Educator", "Python Developer"],
     },
     stats: {
@@ -285,6 +287,8 @@ export const translations = {
         "من أنظمة الخلفية القابلة للتوسع وأتمتة العمليات الشاملة إلى التدريب التقني العملي — أقدم حلولاً متكاملة وجاهزة للإنتاج.",
       primaryCta: "ابدأ محادثة",
       secondaryCta: "عرض المشاريع",
+      floatingBadge: "تطوير · أتمتة · تعليم",
+      studentsBadge: "+500 طالب مدرَّب",
       roles: ["مهندس برمجيات", "مهندس أتمتة", "مطوّر خلفي", "مدرّب تقني", "مطوّر Python"],
     },
     stats: {
@@ -534,15 +538,47 @@ export const translations = {
 export type Language = "ar" | "en";
 export type Translations = typeof translations.en;
 
+const LANG_STORAGE_KEY = "saqr.lang";
+
+/** Saved preference → browser language → English. */
+export function detectLanguage(): Language {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === "ar" || saved === "en") return saved;
+  } catch {
+    /* storage unavailable */
+  }
+  if (typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("ar")) {
+    return "ar";
+  }
+  return "en";
+}
+
+export function persistLanguage(lang: Language): void {
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Swap the locale prefix of a path: swapLocale("/en/about", "ar") → "/ar/about" */
+export function swapLocale(path: string, lang: Language): string {
+  const rest = path.replace(/^\/(?:ar|en)(?=\/|$)/, "");
+  return `/${lang}${rest === "/" ? "" : rest}`;
+}
+
 interface LanguageContextType {
   lang: Language;
   setLang: (lang: Language) => void;
   t: Translations;
 }
 
+const noopSetLang = (lang: Language) => persistLanguage(lang);
+
 export const LanguageContext = createContext<LanguageContextType>({
   lang: "en",
-  setLang: () => {},
+  setLang: noopSetLang,
   t: translations.en,
 });
 
@@ -550,16 +586,32 @@ export function useLanguage() {
   return useContext(LanguageContext);
 }
 
-export function useLanguageState() {
-  const [lang, setLangState] = useState<Language>("en");
+interface LanguageProviderProps {
+  lang: Language;
+  /** Persist + navigate to the same page under the new locale prefix. */
+  navigateTo: (lang: Language) => void;
+  children: React.ReactNode;
+}
 
+export function LanguageProvider({ lang, navigateTo, children }: LanguageProviderProps) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
-  const setLang = (newLang: Language) => setLangState(newLang);
-  const t = translations[lang] as Translations;
+  const setLang = (next: Language) => {
+    if (next === lang) return;
+    persistLanguage(next);
+    // Navigate handled by the caller-provided navigateTo so this module
+    // stays router-agnostic (see App.tsx LanguageGate).
+    navigateTo(next);
+  };
 
-  return { lang, setLang, t };
+  const value = useMemo(
+    () => ({ lang, setLang, t: translations[lang] as Translations }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang],
+  );
+
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

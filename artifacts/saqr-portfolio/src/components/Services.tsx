@@ -27,7 +27,7 @@ export default function Services() {
   const isRtl = lang === "ar";
 
   return (
-    <section id="services" className="py-24 bg-white/[0.015] border-y border-white/5">
+    <section id="services" className="py-24 bg-foreground/[0.015] border-y border-foreground/5">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -56,7 +56,7 @@ export default function Services() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className="glass-card rounded-2xl p-5 border border-white/6 hover:border-primary/20 transition-all duration-300 flex flex-col gap-4 group"
+                className="glass-card rounded-2xl p-5 border border-foreground/6 hover:border-primary/20 transition-all duration-300 flex flex-col gap-4 group"
               >
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconStyle}`}>
                   <Icon className="w-[18px] h-[18px]" />
@@ -71,7 +71,7 @@ export default function Services() {
                   {service.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/4 text-muted-foreground/55 border border-white/5"
+                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-foreground/4 text-muted-foreground/55 border border-foreground/5"
                     >
                       {tag}
                     </span>

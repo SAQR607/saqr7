@@ -26,7 +26,7 @@ export default function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.12 }}
-              className="glass-card p-7 rounded-3xl border border-white/8 relative flex flex-col gap-5 hover:border-primary/20 transition-colors duration-300"
+              className="glass-card p-7 rounded-3xl border border-foreground/8 relative flex flex-col gap-5 hover:border-primary/20 transition-colors duration-300"
             >
               <Quote className="w-7 h-7 text-primary/15 absolute top-5 end-5" />
 
@@ -38,7 +38,7 @@ export default function Testimonials() {
 
               <p className="text-sm leading-relaxed text-foreground/80 flex-1">"{item.text}"</p>
 
-              <div className="flex items-center gap-3 pt-3 border-t border-white/5">
+              <div className="flex items-center gap-3 pt-3 border-t border-foreground/5">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-base font-bold text-white shrink-0">
                   {item.avatar}
                 </div>

@@ -11,7 +11,7 @@ export default function CTA() {
   return (
     <section className="relative py-24 overflow-hidden">
       {/* Distinct background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/12 via-background to-secondary/8 border-y border-white/5" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/12 via-background to-secondary/8 border-y border-foreground/5" />
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="w-[500px] h-[300px] rounded-full bg-primary/10 blur-[80px]" />
       </div>

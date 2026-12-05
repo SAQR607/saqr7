@@ -30,11 +30,11 @@ export default function FAQ() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.07 }}
-              className="glass-card rounded-2xl border border-white/8 overflow-hidden"
+              className="glass-card rounded-2xl border border-foreground/8 overflow-hidden"
             >
               <button
                 onClick={() => toggle(index)}
-                className="w-full flex items-center justify-between gap-4 p-5 text-start hover:bg-white/3 transition-colors"
+                className="w-full flex items-center justify-between gap-4 p-5 text-start hover:bg-foreground/3 transition-colors"
               >
                 <span className="font-semibold text-foreground/90 text-base leading-snug">
                   {item.q}
@@ -58,7 +58,7 @@ export default function FAQ() {
                     transition={{ duration: 0.28, ease: "easeInOut" }}
                     className="overflow-hidden"
                   >
-                    <p className="px-5 pb-5 text-sm text-muted-foreground leading-relaxed border-t border-white/5 pt-4">
+                    <p className="px-5 pb-5 text-sm text-muted-foreground leading-relaxed border-t border-foreground/5 pt-4">
                       {item.a}
                     </p>
                   </motion.div>

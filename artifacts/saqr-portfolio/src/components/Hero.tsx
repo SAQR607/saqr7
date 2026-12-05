@@ -99,7 +99,7 @@ export default function Hero() {
               <Button
                 size="lg"
                 variant="outline"
-                className="rounded-full border-white/12 bg-white/4 hover:bg-white/8 text-sm px-7 h-12 font-semibold"
+                className="rounded-full border-foreground/12 bg-foreground/4 hover:bg-foreground/8 text-sm px-7 h-12 font-semibold"
                 asChild
               >
                 <a href="#projects">{t.hero.secondaryCta}</a>
@@ -111,7 +111,7 @@ export default function Hero() {
               {["Python", "Automation", "Backend", "Education", "APIs", "Consulting"].map((tag) => (
                 <span
                   key={tag}
-                  className="text-xs font-mono text-muted-foreground/60 border border-white/6 px-2.5 py-1 rounded"
+                  className="text-xs font-mono text-muted-foreground/60 border border-foreground/6 px-2.5 py-1 rounded"
                 >
                   {tag}
                 </span>
@@ -153,7 +153,7 @@ export default function Hero() {
                 transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
                 className="absolute -top-3 -end-4 glass-card px-3.5 py-2 rounded-xl border border-primary/25 text-xs font-mono text-primary"
               >
-                Dev · Automation · Education
+                {t.hero.floatingBadge}
               </motion.div>
               <motion.div
                 animate={{ y: [0, 7, 0] }}
@@ -161,7 +161,7 @@ export default function Hero() {
                 className="absolute -bottom-3 -start-4 glass-card px-3.5 py-2 rounded-xl border border-secondary/25 text-xs font-mono text-secondary flex items-center gap-1.5"
               >
                 <ChevronRight className="h-3 w-3" />
-                500+ Students Trained
+                {t.hero.studentsBadge}
               </motion.div>
             </div>
           </motion.div>
