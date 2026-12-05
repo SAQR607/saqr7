@@ -5,12 +5,7 @@ export const siteConfig = {
   name: { ar: "صقر", en: "SAQR" },
   realName: { ar: "إبراهيم أحمد", en: "Ibrahim Ahmed" },
 
-  // ─── Telegram Bot (Contact Form) ───────────────────────────────────────────
-  // Set these in your Vercel / Replit environment variables:
-  //   VITE_TELEGRAM_BOT_TOKEN=7xxxxxxxxx:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-  //   VITE_TELEGRAM_CHAT_ID=123456789
-  telegramBotToken:
-    import.meta.env.VITE_TELEGRAM_BOT_TOKEN ??
-    "8375781403:AAFqarljvNDRIikBEEbjv5W6vc5AEOJEc6A",
-  telegramChatId: import.meta.env.VITE_TELEGRAM_CHAT_ID ?? "1840535062",
+  // Base URL of the backend API (Express server or Vercel functions).
+  // Empty = same origin. No secrets live in this file — ever.
+  apiBase: import.meta.env.VITE_API_BASE_URL ?? "",
 };

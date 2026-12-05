@@ -50,38 +50,14 @@ export default function Contact() {
     return errs;
   };
 
-  const sendToTelegram = async () => {
-    if (!siteConfig.telegramBotToken || !siteConfig.telegramChatId) {
-      console.warn("Telegram credentials not configured. Set VITE_TELEGRAM_BOT_TOKEN and VITE_TELEGRAM_CHAT_ID.");
-      return false;
-    }
-
-    const message = `
-🔔 *طلب عميل جديد!*
-━━━━━━━━━━━━━━━
-👤 *الاسم:* ${form.name}
-📧 *البريد:* ${form.email}
-📱 *واتساب:* ${form.whatsapp || "لم يُذكر"}
-🗂️ *نوع المشروع:* ${form.projectType}
-📝 *الوصف:* ${form.description}
-💰 *الميزانية:* ${form.budget || "لم تُحدد"}
-⏰ *موعد البدء:* ${form.startTime || "لم يُحدد"}
-━━━━━━━━━━━━━━━
-🕐 ${new Date().toLocaleString("ar-SA")}
-    `.trim();
-
-    const res = await fetch(
-      `https://api.telegram.org/bot${siteConfig.telegramBotToken}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: siteConfig.telegramChatId,
-          text: message,
-          parse_mode: "Markdown",
-        }),
-      }
-    );
+  // Submits to our backend, which forwards to Telegram server-side.
+  // Bot credentials must never exist in frontend code.
+  const submitToBackend = async () => {
+    const res = await fetch(`${siteConfig.apiBase}/api/contact`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
     return res.ok;
   };
 
@@ -94,9 +70,9 @@ export default function Contact() {
     }
     setStatus("loading");
     try {
-      const ok = await sendToTelegram();
-      setStatus(ok !== false ? "success" : "error");
-      if (ok !== false) {
+      const ok = await submitToBackend();
+      setStatus(ok ? "success" : "error");
+      if (ok) {
         setForm({ name: "", email: "", whatsapp: "", projectType: "", description: "", budget: "", startTime: "" });
       }
     } catch {
@@ -110,8 +86,8 @@ export default function Contact() {
   };
 
   const inputCls = (field: keyof FormData) =>
-    `w-full bg-white/5 border rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all ${
-      errors[field] ? "border-red-500/60" : "border-white/10 hover:border-white/20"
+    `w-full bg-foreground/5 border rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all ${
+      errors[field] ? "border-red-500/60" : "border-foreground/10 hover:border-foreground/20"
     }`;
 
   return (
@@ -148,7 +124,7 @@ export default function Contact() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="glass-card p-8 rounded-3xl border border-white/10 flex flex-col gap-5">
+          <form onSubmit={handleSubmit} noValidate className="glass-card p-8 rounded-3xl border border-foreground/10 flex flex-col gap-5">
             {/* Row: Name + Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
