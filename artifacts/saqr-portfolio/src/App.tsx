@@ -36,6 +36,8 @@ import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Dashboard from "@/pages/dashboard/Dashboard";
+// ── Telegram Mini App admin (no public marketing chrome) ────────────────────
+import Admin from "@/pages/admin/Admin";
 
 const queryClient = new QueryClient();
 
@@ -70,30 +72,36 @@ function LanguageGate() {
     >
       {/* Nested router: base = /{lang}, so inner routes are locale-less. */}
       <WouterRouter base={`/${lang}`}>
-        <PublicLayout>
-          <Switch>
-            <Route path="/" component={Home} />
-            <Route path="/about" component={About} />
-            <Route path="/courses" component={Courses} />
-            <Route path="/courses/:slug" component={CourseDetail} />
-            <Route path="/live-training" component={LiveTraining} />
-            <Route path="/live-training/:slug" component={LiveTrainingDetail} />
-            <Route path="/consultations" component={Consultations} />
-            <Route path="/services" component={Services} />
-            <Route path="/testimonials" component={Testimonials} />
-            <Route path="/blog" component={Blog} />
-            <Route path="/contact" component={Contact} />
-            <Route path="/privacy" component={Privacy} />
-            <Route path="/terms" component={Terms} />
-            <Route path="/refunds" component={Refunds} />
-            <Route path="/login" component={Login} />
-            <Route path="/register" component={Register} />
-            <Route path="/forgot-password" component={ForgotPassword} />
-            <Route path="/dashboard" component={Dashboard} />
-            <Route path="/dashboard/*" component={Dashboard} />
-            <Route component={NotFound} />
-          </Switch>
-        </PublicLayout>
+        <Switch>
+          {/* Admin renders full-screen without the public navbar/footer. */}
+          <Route path="/admin" component={Admin} />
+          <Route>
+            <PublicLayout>
+              <Switch>
+                <Route path="/" component={Home} />
+                <Route path="/about" component={About} />
+                <Route path="/courses" component={Courses} />
+                <Route path="/courses/:slug" component={CourseDetail} />
+                <Route path="/live-training" component={LiveTraining} />
+                <Route path="/live-training/:slug" component={LiveTrainingDetail} />
+                <Route path="/consultations" component={Consultations} />
+                <Route path="/services" component={Services} />
+                <Route path="/testimonials" component={Testimonials} />
+                <Route path="/blog" component={Blog} />
+                <Route path="/contact" component={Contact} />
+                <Route path="/privacy" component={Privacy} />
+                <Route path="/terms" component={Terms} />
+                <Route path="/refunds" component={Refunds} />
+                <Route path="/login" component={Login} />
+                <Route path="/register" component={Register} />
+                <Route path="/forgot-password" component={ForgotPassword} />
+                <Route path="/dashboard" component={Dashboard} />
+                <Route path="/dashboard/*" component={Dashboard} />
+                <Route component={NotFound} />
+              </Switch>
+            </PublicLayout>
+          </Route>
+        </Switch>
       </WouterRouter>
     </LanguageProvider>
   );

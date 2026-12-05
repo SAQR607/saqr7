@@ -1,6 +1,6 @@
 import { db as envDb } from "@workspace/db";
 
-type Db = typeof envDb;
+export type Db = typeof envDb;
 
 /**
  * Database handle used by all routes. Production uses the PostgreSQL pool

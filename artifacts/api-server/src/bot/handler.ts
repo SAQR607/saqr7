@@ -1,0 +1,78 @@
+/**
+ * Pure update-handling logic for the bot worker — Telegram API calls are
+ * injected so tests can exercise authorization and dedup without network.
+ */
+
+export interface TelegramUpdate {
+  update_id: number;
+  message?: {
+    message_id: number;
+    text?: string;
+    chat: { id: number };
+    from?: { id: number; first_name?: string; username?: string };
+  };
+}
+
+export interface UpdateHandlerDeps {
+  /** Numeric IDs of administrators (from config/bot-env — never usernames). */
+  authorizedIds: ReadonlySet<number>;
+  /** HTTPS Mini App URL attached to the /start button. */
+  miniAppUrl: string;
+  send: (
+    chatId: number,
+    text: string,
+    replyMarkup?: Record<string, unknown>,
+  ) => Promise<void>;
+}
+
+export type HandleResult = "processed" | "duplicate" | "ignored";
+
+const MAX_SEEN_UPDATES = 500;
+
+export function createUpdateHandler(deps: UpdateHandlerDeps) {
+  // Bounded dedup of update_ids: protects against redelivery when a crash
+  // happens before the poll offset advances.
+  const seen = new Set<number>();
+
+  return async function handleUpdate(
+    update: TelegramUpdate,
+  ): Promise<HandleResult> {
+    const id = update.update_id;
+    if (seen.has(id)) return "duplicate";
+    seen.add(id);
+    if (seen.size > MAX_SEEN_UPDATES) {
+      // Set iteration order is insertion order → drop the oldest entry.
+      const oldest = seen.values().next().value;
+      if (oldest !== undefined) seen.delete(oldest);
+    }
+
+    const message = update.message;
+    if (!message) return "ignored";
+    const { text, chat } = message;
+    if (!text) return "ignored";
+
+    // Only /start is handled for now; everything else is ignored silently.
+    if (!text.startsWith("/start")) return "ignored";
+
+    const chatId = chat.id;
+    const fromId = message.from?.id;
+    if (fromId === undefined || !deps.authorizedIds.has(fromId)) {
+      await deps.send(
+        chatId,
+        "Unauthorized. This bot is restricted to administrators.",
+      );
+      return "processed";
+    }
+
+    await deps.send(
+      chatId,
+      "Administrator access granted. Open the admin panel:",
+      {
+        inline_keyboard: [
+          [{ text: "Open Admin Panel", web_app: { url: deps.miniAppUrl } }],
+        ],
+      },
+    );
+    return "processed";
+  };
+}

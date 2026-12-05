@@ -266,6 +266,24 @@ export const translations = {
     },
     problems: { heading: "", subheading: "", items: [] as Array<{ problem: string; solution: string }> },
     faq:      { heading: "", items: [] as Array<{ q: string; a: string }> },
+    admin: {
+      loading: "Verifying administrator session…",
+      unauthorizedTitle: "Unauthorized",
+      unauthorizedHint: "Open this page from the admin bot button in Telegram.",
+      errorTitle: "Something went wrong",
+      retry: "Retry",
+      logout: "Log out",
+      dashboard: "Admin Dashboard",
+      shellNote: "Foundation ready — module screens are built in later milestones.",
+      role: "Role",
+      modules: [
+        { name: "Recorded Courses", desc: "Course catalog and enrollment" },
+        { name: "Live Training", desc: "Sessions and schedules" },
+        { name: "Consultations", desc: "Booking and availability" },
+        { name: "Payments", desc: "Orders and refunds" },
+      ],
+      notImplemented: "Not implemented yet",
+    },
   },
 
   ar: {
@@ -532,6 +550,24 @@ export const translations = {
     },
     problems: { heading: "", subheading: "", items: [] as Array<{ problem: string; solution: string }> },
     faq:      { heading: "", items: [] as Array<{ q: string; a: string }> },
+    admin: {
+      loading: "جارٍ التحقق من جلسة المسؤول…",
+      unauthorizedTitle: "غير مصرح",
+      unauthorizedHint: "افتح هذه الصفحة من زر بوت المسؤول في تلغرام.",
+      errorTitle: "حدث خطأ ما",
+      retry: "إعادة المحاولة",
+      logout: "تسجيل الخروج",
+      dashboard: "لوحة تحكم المسؤول",
+      shellNote: "الأساس جاهز — تُبنى شاشات الوحدات في مراحل لاحقة.",
+      role: "الدور",
+      modules: [
+        { name: "الدورات المسجلة", desc: "كتالوج الدورات والتسجيل" },
+        { name: "التدريب المباشر", desc: "الجلسات والجداول" },
+        { name: "الاستشارات", desc: "الحجز والمواعيد" },
+        { name: "المدفوعات", desc: "الطلبات والاسترداد" },
+      ],
+      notImplemented: "غير مُنفَّذ بعد",
+    },
   },
 };
 

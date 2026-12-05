@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq } from "@workspace/db";
 import { sessions, type Session } from "@workspace/db";
 import { getDb } from "../db";
 
@@ -11,7 +11,7 @@ import { getDb } from "../db";
  * that cookie happens in the auth routes (later milestone).
  */
 const TOKEN_BYTES = 32;
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 /** The raw token never touches the database — only its hash does. */
 export function hashSessionToken(rawToken: string): string {

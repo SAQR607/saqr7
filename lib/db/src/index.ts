@@ -14,3 +14,7 @@ export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";
+// Re-export query operators from THIS package's drizzle-orm instance: the
+// api-server resolves a second physical drizzle-orm copy (pglite peer), and
+// SQL types from two copies are incompatible at the type level.
+export { eq } from "drizzle-orm";

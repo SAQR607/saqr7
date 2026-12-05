@@ -6,6 +6,7 @@ import {
   timestamp,
   pgEnum,
   index,
+  bigint,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -20,10 +21,15 @@ export const users = pgTable(
   "users",
   {
     id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-    email: varchar("email", { length: 320 }).notNull().unique(),
+    // Telegram identity — the numeric user ID is the only identifier trusted
+    // for authorization (usernames are spoofable, roles are never client-supplied).
+    // Nullable: email/password students don't have one yet.
+    telegramId: bigint("telegram_id", { mode: "number" }).unique(),
+    // Nullable: Telegram-authorized admins authenticate via initData, not password.
+    email: varchar("email", { length: 320 }).unique(),
     fullName: varchar("full_name", { length: 200 }).notNull(),
     // scrypt: algorithm$N$r$p$salt$key (see api-server/src/lib/passwords.ts)
-    passwordHash: text("password_hash").notNull(),
+    passwordHash: text("password_hash"),
     role: userRoleEnum("role").notNull().default("student"),
     status: userStatusEnum("status").notNull().default("active"),
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),

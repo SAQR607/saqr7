@@ -7,7 +7,9 @@
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
-    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts",
+    "bot": "node --enable-source-maps ./dist/bot/worker.mjs",
+    "bot:dev": "node --import tsx ./src/bot/worker.ts",
+    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts src/bot/handler.test.ts src/routes/admin.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -22,6 +24,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

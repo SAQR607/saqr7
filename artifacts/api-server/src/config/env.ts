@@ -1,29 +1,51 @@
 import { z } from "zod";
+import { TelegramIdSetSchema, AllowedOriginsSchema } from "./schemas";
 
 /**
- * Server-side environment validation. Fails fast at boot instead of at the
- * first request. Never log the parsed values — only which keys are missing.
+ * API server environment — validated once at boot (fail fast, list the bad
+ * keys, never log values). The bot worker has its own schema in bot-env.ts so
+ * each process only requires what it actually uses.
  */
-const EnvSchema = z.object({
-  NODE_ENV: z
-    .enum(["development", "production", "test"])
-    .default("development"),
-  // Required — the server refuses to boot without an explicit port (as before).
-  PORT: z.coerce.number().int().positive().max(65535),
-  // Validated for presence by @workspace/db when it initializes its pool.
-  DATABASE_URL: z.string().min(1).optional(),
-  // Telegram (server-side only — never exposed to the client).
-  TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
-  TELEGRAM_CHAT_ID: z.string().min(1).optional(),
-});
+const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    PORT: z.coerce.number().int().positive().max(65535),
+    // Validated for presence by @workspace/db when it initializes its pool.
+    DATABASE_URL: z.string().min(1).optional(),
+    // Telegram: HMAC secret for initData verification (server-side only).
+    TELEGRAM_BOT_TOKEN: z.string().min(1),
+    // Authorized administrators: numeric Telegram IDs (owner first; supervisors
+    // can be appended later — comma-separated).
+    TELEGRAM_OWNER_ID: TelegramIdSetSchema,
+    // Origins allowed to call the API (CORS) and to perform admin mutations
+    // (CSRF protection). No wildcards — see config/schemas.ts.
+    ALLOWED_ORIGINS: AllowedOriginsSchema,
+    // Trusted proxy hops (e.g. "1" behind nginx/Cloudflare) so rate limiting
+    // sees real client IPs. Leave unset when the server is directly exposed.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(10).optional(),
+    // Optional: chat that receives contact-form messages.
+    TELEGRAM_CHAT_ID: z.string().min(1).optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== "production") return;
+    for (const origin of env.ALLOWED_ORIGINS) {
+      if (!origin.startsWith("https://")) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["ALLOWED_ORIGINS"],
+          message: `production origins must be HTTPS (got ${origin})`,
+        });
+      }
+    }
+  });
 
 const parsed = EnvSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  const missing = parsed.error.issues
-    .map((i) => i.path.join("."))
-    .join(", ");
-  throw new Error(`Invalid environment configuration: ${missing}`);
+  const problems = parsed.error.issues
+    .map((i) => `${i.path.join(".")}: ${i.message}`)
+    .join("; ");
+  throw new Error(`Invalid environment configuration: ${problems}`);
 }
 
 export const env = parsed.data;
