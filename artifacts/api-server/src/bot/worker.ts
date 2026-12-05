@@ -7,8 +7,10 @@
  * Telegram's description — never the request URL (which embeds the token).
  */
 import { botEnv } from "../config/bot-env";
+import { pool } from "@workspace/db";
 import { logger } from "../lib/logger";
 import { createUpdateHandler, type TelegramUpdate } from "./handler";
+import { acquirePollLock, type PollLock } from "./lock";
 
 const API_BASE = `https://api.telegram.org/bot${botEnv.TELEGRAM_BOT_TOKEN}`;
 
@@ -82,8 +84,21 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  // 3) Single-instance lease: a session-level Postgres advisory lock held on
+  //    one dedicated connection. A second worker fails to acquire and exits;
+  //    if this process dies, Postgres frees the lock with the connection.
+  const lockClient = await pool.connect();
+  const lock: PollLock | null = await acquirePollLock(lockClient);
+  if (!lock) {
+    logger.error("another polling worker holds the advisory lock; exiting");
+    process.exit(1);
+  }
+
   const handler = createUpdateHandler({
-    authorizedIds: botEnv.TELEGRAM_OWNER_ID,
+    authorizedIds: new Set([
+      ...botEnv.TELEGRAM_OWNER_ID,
+      ...(botEnv.TELEGRAM_SUPERVISOR_ID ?? []),
+    ]),
     miniAppUrl: botEnv.TELEGRAM_MINI_APP_URL,
     send: async (chatId, text, replyMarkup) => {
       await callApi("sendMessage", {
@@ -104,8 +119,7 @@ async function main(): Promise<void> {
     running = false;
     controller.abort(); // aborts the in-flight long poll / backoff sleep
     logger.info({ signal }, "shutdown requested");
-  };
-  process.on("SIGINT", () => shutdown("SIGINT"));
+  };  process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 
   while (running) {
@@ -157,6 +171,8 @@ async function main(): Promise<void> {
   }
 
   logger.info("bot worker stopped");
+  await lock.release();
+  await pool.end();
   process.exit(0);
 }
 

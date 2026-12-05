@@ -14,9 +14,12 @@ const EnvSchema = z
     DATABASE_URL: z.string().min(1).optional(),
     // Telegram: HMAC secret for initData verification (server-side only).
     TELEGRAM_BOT_TOKEN: z.string().min(1),
-    // Authorized administrators: numeric Telegram IDs (owner first; supervisors
-    // can be appended later — comma-separated).
+    // Authorized administrators: numeric Telegram IDs (owner first).
     TELEGRAM_OWNER_ID: TelegramIdSetSchema,
+    // Optional supervisors: same login as owner but with a DISTINCT, smaller
+    // permission set enforced server-side (see lib/admin.ts) — never treated
+    // as owners just because they are on an allowlist.
+    TELEGRAM_SUPERVISOR_ID: TelegramIdSetSchema.optional(),
     // Origins allowed to call the API (CORS) and to perform admin mutations
     // (CSRF protection). No wildcards — see config/schemas.ts.
     ALLOWED_ORIGINS: AllowedOriginsSchema,

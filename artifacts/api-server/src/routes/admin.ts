@@ -3,17 +3,11 @@ import { z } from "zod";
 import { eq, users } from "@workspace/db";
 import { env, isProduction } from "../config/env";
 import { verifyTelegramInitData } from "../lib/telegram";
-import { isAuthorizedAdmin } from "../lib/admin";
-import {
-  createSession,
-  getSession,
-  revokeSession,
-  SESSION_TTL_MS,
-} from "../lib/sessions";
+import { resolveAdminRole } from "../lib/admin";
+import { COOKIE_NAME, csrfGuard, getAuthedAdmin } from "../lib/guard";
+import { createSession, revokeSession, SESSION_TTL_MS } from "../lib/sessions";
 import { rateLimit } from "../lib/rate-limit";
 import { getDb } from "../db";
-
-const COOKIE_NAME = "saqr_admin";
 
 /**
  * Cookie attributes for the admin session. The raw token exists only here
@@ -42,16 +36,8 @@ function publicUser(user: UserRow) {
 
 const router = Router();
 
-// CSRF: every admin mutation must come from an allowlisted origin. Combined
-// with SameSite=Strict cookies this blocks cross-site forged requests.
-router.use((req, res, next) => {
-  if (req.method === "GET" || req.method === "HEAD") return next();
-  const origin = req.get("origin");
-  if (!origin || !env.ALLOWED_ORIGINS.has(origin)) {
-    return res.status(403).json({ error: "origin_not_allowed" });
-  }
-  next();
-});
+// CSRF: every admin mutation must come from an allowlisted origin.
+router.use(csrfGuard);
 
 /**
  * POST /api/admin/auth — exchange raw Telegram initData for a session.
@@ -72,7 +58,14 @@ router.post("/auth", async (req, res) => {
     return res.status(401).json({ error: "invalid_initData", reason: verified.reason });
   }
 
-  if (!isAuthorizedAdmin(env.TELEGRAM_OWNER_ID, verified.user.id)) {
+  // Owner OR supervisor may log in — but each gets a distinct, server-side
+  // permission set (see lib/admin.ts). Never usernames, never client roles.
+  const role = resolveAdminRole(
+    env.TELEGRAM_OWNER_ID,
+    env.TELEGRAM_SUPERVISOR_ID ?? new Set(),
+    verified.user.id,
+  );
+  if (!role) {
     return res.status(403).json({ error: "not_authorized" });
   }
 
@@ -121,27 +114,17 @@ router.post("/auth", async (req, res) => {
 
   // Raw token goes ONLY into the HttpOnly cookie — never the response body.
   res.cookie(COOKIE_NAME, rawToken, sessionCookieOptions(isProduction));
-  return res.json({ user: publicUser(user) });
+  return res.json({ user: { ...publicUser(user), adminRole: role } });
 });
 
 /** GET /api/admin/me — resolve the cookie session to the current admin. */
 router.get("/me", async (req, res) => {
-  const raw = req.cookies?.[COOKIE_NAME];
-  if (typeof raw !== "string" || !raw) {
-    return res.status(401).json({ error: "unauthenticated" });
-  }
+  const admin = await getAuthedAdmin(req);
+  if (!admin) return res.status(401).json({ error: "unauthenticated" });
 
-  const session = await getSession(raw);
-  if (!session) return res.status(401).json({ error: "unauthenticated" });
-
-  const user = await getDb().query.users.findFirst({
-    where: eq(users.id, session.userId),
+  return res.json({
+    user: { ...publicUser(admin.user), adminRole: admin.role },
   });
-  if (!user || user.role !== "admin" || user.status !== "active") {
-    return res.status(401).json({ error: "unauthenticated" });
-  }
-
-  return res.json({ user: publicUser(user) });
 });
 
 /** POST /api/admin/logout — revoke server-side and clear the cookie. */

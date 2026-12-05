@@ -38,6 +38,8 @@ import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Dashboard from "@/pages/dashboard/Dashboard";
 // ── Telegram Mini App admin (no public marketing chrome) ────────────────────
 import Admin from "@/pages/admin/Admin";
+import AdminCourses from "@/pages/admin/AdminCourses";
+import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
 
 const queryClient = new QueryClient();
 
@@ -74,6 +76,8 @@ function LanguageGate() {
       <WouterRouter base={`/${lang}`}>
         <Switch>
           {/* Admin renders full-screen without the public navbar/footer. */}
+          <Route path="/admin/courses/:id" component={AdminCourseEditor} />
+          <Route path="/admin/courses" component={AdminCourses} />
           <Route path="/admin" component={Admin} />
           <Route>
             <PublicLayout>

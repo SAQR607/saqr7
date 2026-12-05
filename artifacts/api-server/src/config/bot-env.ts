@@ -9,8 +9,13 @@ const BotEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   // HMAC secret for getUpdates calls — server-side only, never logged.
   TELEGRAM_BOT_TOKEN: z.string().min(1),
-  // Numeric IDs of administrators allowed to use the bot.
+  // Numeric IDs allowed to use the bot (owners + supervisors; the bot only
+  // hands out the Mini App link — permissions are enforced by the API).
   TELEGRAM_OWNER_ID: TelegramIdSetSchema,
+  TELEGRAM_SUPERVISOR_ID: TelegramIdSetSchema.optional(),
+  // PostgreSQL — required for the single-instance advisory lock that keeps
+  // two polling workers from consuming the same getUpdates stream.
+  DATABASE_URL: z.string().min(1),
   // HTTPS URL of the Mini App (Telegram requires HTTPS for web_app buttons).
   TELEGRAM_MINI_APP_URL: z
     .string()

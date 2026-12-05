@@ -15,6 +15,13 @@
       "when": 1796432821241,
       "tag": "0001_square_scream",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796437693335,
+      "tag": "0002_odd_spencer_smythe",
+      "breakpoints": true
     }
   ]
 }

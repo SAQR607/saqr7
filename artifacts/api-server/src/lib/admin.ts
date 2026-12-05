@@ -1,15 +1,46 @@
 /**
  * The single authorization point for Telegram identities. Callers pass their
- * own process-validated allowlist (API uses config/env, the worker uses
+ * own process-validated allowlists (API uses config/env, the worker uses
  * config/bot-env) so neither process imports the other's validation.
  *
- * Routes and the bot never trust usernames, client-supplied roles, or their
- * own copies of the allowlist. Future supervisor roles with different
- * permissions extend the mapping here — route code stays unchanged.
+ * Roles are resolved from server-side environment variables only — usernames,
+ * client-supplied roles and frontend payloads are never trusted, and being on
+ * an allowlist does NOT implicitly grant owner rights: supervisors get a
+ * distinct, smaller permission set that route guards enforce per action.
+ * Future permission types extend Permission + PERMISSIONS here; route code
+ * stays unchanged.
  */
-export function isAuthorizedAdmin(
-  allowed: ReadonlySet<number>,
+export type AdminRole = "owner" | "supervisor";
+
+export type Permission =
+  | "courses:read"
+  | "courses:write"
+  | "courses:publish"
+  | "courses:archive";
+
+const PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = {
+  owner: new Set<Permission>([
+    "courses:read",
+    "courses:write",
+    "courses:publish",
+    "courses:archive",
+  ]),
+  // Supervisors may prepare and edit content but never change public
+  // visibility (publish/unpublish/archive) — owner-only actions.
+  supervisor: new Set<Permission>(["courses:read", "courses:write"]),
+};
+
+/** Resolves a numeric Telegram ID to its server-assigned role, or null. */
+export function resolveAdminRole(
+  owners: ReadonlySet<number>,
+  supervisors: ReadonlySet<number>,
   telegramId: number,
-): boolean {
-  return allowed.has(telegramId);
+): AdminRole | null {
+  if (owners.has(telegramId)) return "owner";
+  if (supervisors.has(telegramId)) return "supervisor";
+  return null;
+}
+
+export function can(role: AdminRole, permission: Permission): boolean {
+  return PERMISSIONS[role].has(permission);
 }

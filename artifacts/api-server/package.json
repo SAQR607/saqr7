@@ -9,7 +9,7 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "bot": "node --enable-source-maps ./dist/bot/worker.mjs",
     "bot:dev": "node --import tsx ./src/bot/worker.ts",
-    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts src/bot/handler.test.ts src/routes/admin.test.ts",
+    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts src/lib/admin.test.ts src/bot/handler.test.ts src/bot/lock.test.ts src/routes/admin.test.ts src/routes/admin-courses.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
