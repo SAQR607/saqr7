@@ -8,6 +8,7 @@
     "build:portfolio": "pnpm --filter @workspace/saqr-portfolio run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
     "secrets:scan": "pnpm --filter @workspace/scripts run secret-scan"
   },
   "private": true,
