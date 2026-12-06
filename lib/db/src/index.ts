@@ -17,4 +17,4 @@ export * from "./schema";
 // Re-export query operators from THIS package's drizzle-orm instance: the
 // api-server resolves a second physical drizzle-orm copy (pglite peer), and
 // SQL types from two copies are incompatible at the type level.
-export { eq, and, asc, desc, sql, inArray, count } from "drizzle-orm";
+export { eq, and, or, asc, desc, sql, inArray, notInArray, count, ne, gt, gte, lte, isNull, isNotNull } from "drizzle-orm";

@@ -1,10 +1,10 @@
 # SAQR Platform — Implementation Status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Current milestone
 
-**Milestone 3 — course content management** complete → **Milestone 4** next (live-training content, then the R2/FFmpeg/HLS video pipeline). M2 still requires live validation against a real Telegram Mini App on HTTPS staging.
+**Milestone 4 — Cloudflare R2 video infrastructure** complete → **Milestone 5** next (enrollments + payments; purchasing stays disabled until then). M2 live validation and live R2 verification remain blocked on owner-provisioned infrastructure/credentials.
 
 ## Completed
 
@@ -119,6 +119,48 @@ M2 hardening + M3 tests: **60/60 passing** (`pnpm test`), covering creation/edit
 
 Verified locally: full `pnpm test` (60/60), `pnpm build` (secret scan → typecheck → 3 builds green).
 
+### Milestone 4 — Cloudflare R2 Video Infrastructure
+
+Public course pages (`artifacts/saqr-portfolio`):
+
+- `Courses.tsx` / `CourseDetail.tsx` replaced the ComingSoon stubs: real catalog + detail from `GET /api/courses(/:slug)`, published-only (drafts/archived/missing = the same 404), AR/EN titles/descriptions, EGP price (integer minor units), section/lesson outline with durations, loading/error/empty states.
+- Honest purchase notice on every detail page: purchasing unavailable until M5 — no fake checkout anywhere.
+
+Storage layer (`src/lib/storage.ts`):
+
+- S3-compatible `Storage` interface + `R2Storage` (aws-sdk v3 + presigner). Private bucket, separate prefixes `originals/`, `processed/`, `thumbnails/`, `attachments/` — credentials server-side only, never in the frontend, bucket never public.
+- Randomized object keys (`crypto.randomUUID()`), upload validation (mp4/webm/mov + matching MIME + 4 GiB cap), 8 MiB parts, 15-min presigned part URLs, 24 h session TTL, `setStorageForTest()` injection for tests.
+
+Direct browser→R2 uploads (`src/routes/admin-uploads.ts`):
+
+- `POST /api/admin/lessons/:id/video/uploads` (initiate) → `POST /api/admin/uploads/:id/parts/:n` (presign, owner-only) → `POST /api/admin/uploads/:id/complete` (storage commit, then one transaction: session + lesson + job enqueue via `onConflictDoNothing`) → `POST /api/admin/uploads/:id/cancel` (abort + revert). File bytes never transit Express.
+- Ownership enforced per session (`createdBy`), duplicate parts rejected, expired sessions → 410, abandoned multipart sweep (`sweepExpiredUploads`), one live session per lesson, replacement of a `ready` video keeps the old cut playable until the new one processes.
+
+Queue + FFmpeg worker (`src/lib/queue.ts`, `src/lib/process-video.ts`, `src/worker/video-worker.ts`):
+
+- PostgreSQL-backed job queue (`video_jobs`): `FOR UPDATE SKIP LOCKED` claim, 30-min stale lease, attempts/maxAttempts=3, partial unique index = one active job per lesson, retry → requeue, exhaustion → lesson `failed` + sanitized error (token-shaped strings redacted, 500-char cap).
+- Separate worker process (`pnpm --filter @workspace/api-server run video`): own env schema (`config/video-env.ts`), advisory lock `0x53415156` (single instance → **one encode at a time** on the 2-vCPU KVM2), graceful SIGINT/SIGTERM, periodic expiry sweep. Original streams R2→temp→encode→R2; temp dir removed on success **and** failure.
+- Pipeline: ffprobe validation (video stream + duration), adaptive HLS renditions ≤3 heights **without upscaling**, `-threads 2 -preset veryfast`, hls_time 4, per-rendition validation (EXTINF + non-empty segment), ≤720p thumbnail, local master playlist with relative URLs only, then upload to R2.
+
+Playback access control (`src/lib/playback.ts`, `src/routes/playback.ts`):
+
+- Short-lived (600 s) HMAC-SHA256-signed tokens bound to lesson+course+user, timing-safe verify; issuance re-checks identity, course published, video ready — free published courses for students, **paid courses denied until M5 enrollment** (documented shortcut), admins may preview.
+- Serve-time re-verification (token + lesson↔course + published + ready), path regex blocks traversal, assets served only from `processed/{lessonId}/`, no token/credential logging. `shortcut:`: Express fallback until a Cloudflare Worker with an R2 binding is deployable (edge credentials missing).
+
+Mini App upload UI (`src/pages/admin/LessonVideoUpload.tsx`):
+
+- Per-lesson video panel inside the existing course editor: file select → multipart XHR PUT straight to storage with per-part progress (single `File.slice` in memory, safe for multi-GB files), cancel (aborts XHR + server session), processing poll (`uploaded/processing` → 25 s…2.5 s interval), retry after failure, thumbnail + qualities + dimensions when ready. "Ready" is only ever shown from server state after the pipeline succeeds.
+
+Schema/migration: `lib/db/src/schema/video.ts` (`video_uploads`, `video_jobs`), `lessons` gained `manifest_key`, `video_thumbnail_key`, `video_width/height`, `video_resolutions integer[]`, `video_processed_at`, `video_error`; `video_status` = none/uploading/uploaded/processing/ready/failed. Migration `lib/db/drizzle/0003_mysterious_maelstrom.sql`.
+
+Tests: **93/93 passing** — upload authorization/ownership, invalid type/mime/size, multipart lifecycle, duplicate parts, cancel, expiry sweep, replacement safety, status endpoint leakage, queue duplicate/retry/failure/atomic complete, token round-trip/expiry/tamper, free-vs-paid, cross-course rejection, unpublished 404, traversal, public API metadata leakage, rendition no-upscale rule, and a **real FFmpeg run** (generated `testsrc2` MP4 → HLS + thumbnail + temp cleanup; corrupt input fails cleanly).
+
+Docs: `.env.example` gains `R2_*`, `PLAYBACK_SIGNING_SECRET`, `FFMPEG_PATH`/`FFPROBE_PATH`, `VIDEO_*` (no secret values); `docs/cloudflare-r2-setup.md` = exact Cloudflare steps (bucket, token, CORS, env, verification checklist, local-vs-live test matrix).
+
+Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typecheck → builds incl. `dist/worker/video-worker.mjs` green).
+
+**Not verified live (external blockers):** real Cloudflare R2 account (no credentials in this environment — presign/CORS/multipart against Cloudflare untested), Cloudflare Worker edge playback auth, HTTPS staging.
+
 ## Exit criteria
 
 - [x] M0: secret removed, scanning + env validation, typecheck + build, committed
@@ -126,16 +168,20 @@ Verified locally: full `pnpm test` (60/60), `pnpm build` (secret scan → typech
 - [x] M2: admin identity, auth endpoints, session management, protected admin shell, bot worker, tests, no bypass/backdoor
 - [x] M2 hardening: single-poller advisory lock, distinct server-side supervisor permissions
 - [x] M3: course schema + migration, admin CRUD API, publish lifecycle, public read API (published only), Mini App course management UI, 60 tests
+- [x] M4: R2 direct uploads + multipart, FFmpeg/HLS worker (single-job), playback tokens, public course pages, admin upload UI, 93 tests
 - [ ] M1/M2: staging deployment — **blocked on owner** (needs staging host + provisioned PostgreSQL + HTTPS domain for the Mini App; production `www.saqr7.tech` untouched, no DNS changes without approval)
 - [ ] M2: live validation against a real Telegram Mini App on HTTPS staging (blocked on the same infrastructure)
+- [ ] M4: live R2 verification — **blocked on owner** (Cloudflare bucket + API token; see `docs/cloudflare-r2-setup.md`)
 
 ## Next milestone
 
-**Milestone 4** — live-training content management, then the video pipeline (R2 direct secure uploads, FFmpeg/HLS, temporary playback authorization). The M3 schema already carries honest `video_key`/`video_status` placeholders that stay `none` until real processing exists.
+**Milestone 5** — enrollments + payments (the purchase notice on course pages flips to a real checkout only then; paid-course playback access currently denies by design). Do not start until the M4 report is acknowledged.
 
 ## Technical blockers
 
-- Staging deployment requires owner-provisioned host + database + HTTPS domain for the Telegram Mini App. Everything else is unblocked locally.
+- Staging deployment requires owner-provisioned host + database + HTTPS domain for the Telegram Mini App.
+- Live R2 requires owner-provisioned Cloudflare bucket + API token (everything independent of credentials is implemented and tested locally).
+- Cloudflare Worker edge playback auth requires Cloudflare account access (Express playback route is the tested local/dev fallback).
 
 ## Latest commits
 
@@ -143,8 +189,9 @@ Verified locally: full `pnpm test` (60/60), `pnpm build` (secret scan → typech
 - `9d773e4` Milestone 1 frontend: locale-prefixed routing, bilingual provider, light/dark design system, page structure
 - `4e80a25` Milestone 1 backend: DB schema + migration, env validation, scrypt/Telegram/session libraries, tests
 - `a2bb39f` Milestone 2: Telegram admin — identity, auth API, session cookies, Mini App shell, bot worker, 37 tests
-- Milestone 3: course content management — schema, admin API, publish lifecycle, Mini App editor UI, M2 hardening, 60 tests (this commit)
+- `0e664d7` Milestone 3: course content management — schema, admin API, publish lifecycle, Mini App editor UI, M2 hardening, 60 tests
+- Milestone 4: Cloudflare R2 video infrastructure — direct uploads, FFmpeg/HLS worker, playback tokens, public course pages, upload UI, 93 tests (this commit)
 
 ## Next concrete action
 
-Owner: provision staging (host + PostgreSQL + HTTPS domain) and set `TELEGRAM_OWNER_ID`, `TELEGRAM_SUPERVISOR_ID`, `TELEGRAM_MINI_APP_URL`, `ALLOWED_ORIGINS` → validate the Mini App login + course editing flow live. Then start Milestone 4 (live training, then video pipeline).
+Owner: (1) provision staging (host + PostgreSQL + HTTPS domain) and set `TELEGRAM_OWNER_ID`, `TELEGRAM_SUPERVISOR_ID`, `TELEGRAM_MINI_APP_URL`, `ALLOWED_ORIGINS`; (2) create the R2 bucket + API token per `docs/cloudflare-r2-setup.md` and set `R2_*` + `PLAYBACK_SIGNING_SECRET`; then validate Mini App login, video upload→processing→playback, and the public course pages live. Milestone 5 (payments) starts only after the M4 report is acknowledged.

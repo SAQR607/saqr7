@@ -41,9 +41,12 @@ export const lessonTypeEnum = pgEnum("lesson_type", [
   "assignment",
 ]);
 
+// M4 lifecycle: none → uploading → uploaded → processing → ready (or failed).
+// "ready" is only ever set by the FFmpeg worker after HLS output validates.
 export const videoStatusEnum = pgEnum("video_status", [
   "none",
-  "pending",
+  "uploading",
+  "uploaded",
   "processing",
   "ready",
   "failed",
@@ -125,8 +128,16 @@ export const lessons = pgTable(
     content: text("content").notNull().default(""),
     // M4 pipeline metadata — honest placeholders, never marked "ready" without
     // actual FFmpeg/HLS processing behind them.
-    videoKey: text("video_key"),
+    videoKey: text("video_key"), // R2 key of the ORIGINAL upload
     videoStatus: videoStatusEnum("video_status").notNull().default("none"),
+    // Set only by the processing worker after HLS output validates:
+    manifestKey: text("manifest_key"), // master.m3u8 in processed/
+    videoThumbnailKey: text("video_thumbnail_key"),
+    videoWidth: integer("video_width"),
+    videoHeight: integer("video_height"),
+    videoResolutions: integer("video_resolutions").array(), // e.g. {360,720}
+    videoProcessedAt: timestamp("video_processed_at", { withTimezone: true }),
+    videoError: text("video_error"), // sanitized failure reason, no secrets
     durationSeconds: integer("duration_seconds"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

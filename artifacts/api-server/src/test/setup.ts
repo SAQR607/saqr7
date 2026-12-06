@@ -19,6 +19,14 @@ process.env.PORT = "3999";
 process.env.TELEGRAM_BOT_TOKEN = DUMMY_BOT_TOKEN;
 process.env.TELEGRAM_OWNER_ID = String(TEST_OWNER_ID);
 process.env.TELEGRAM_SUPERVISOR_ID = String(TEST_SUPERVISOR_ID);
+// M4: obviously-fake R2 config so storage routes pass the "configured" gate;
+// tests inject an in-memory FakeStorage — NO live R2 account is contacted.
+process.env.R2_ACCOUNT_ID = "test-account";
+process.env.R2_ACCESS_KEY_ID = "test-access-key";
+process.env.R2_SECRET_ACCESS_KEY = "test-secret-key-not-a-real-credential";
+process.env.R2_BUCKET = "test-bucket";
+// HMAC secret for playback tokens (≥32 chars, test-only value).
+process.env.PLAYBACK_SIGNING_SECRET = "test_playback_signing_secret_0123456789abcdef";
 process.env.ALLOWED_ORIGINS = TEST_ORIGIN;
 // Tests identify themselves per-case via X-Forwarded-For so the login rate
 // limiter's buckets stay isolated (TRUST_PROXY=1 makes req.ip honor it).

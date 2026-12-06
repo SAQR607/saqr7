@@ -11,6 +11,8 @@
 // Fixed application-wide lock id ("SAQR" in ASCII) — must never collide with
 // other advisory lock users of the same database.
 export const POLL_LOCK_KEY = 0x53415152;
+// Video processing worker lease ("SAQV") — independent of the bot poller.
+export const VIDEO_LOCK_KEY = 0x53415156;
 
 /** Structural type of the pg client bits we use (keeps this file testable). */
 export interface LockClient {
@@ -23,13 +25,14 @@ export interface PollLock {
 }
 
 /**
- * Tries to acquire the poll lock on the given (already connected) client.
+ * Tries to acquire the lock on the given (already connected) client.
  * Returns null — and releases the client — when another worker holds it.
  */
-export async function acquirePollLock(client: LockClient): Promise<PollLock | null> {
-  const res = await client.query("SELECT pg_try_advisory_lock($1) AS locked", [
-    POLL_LOCK_KEY,
-  ]);
+export async function acquirePollLock(
+  client: LockClient,
+  key: number = POLL_LOCK_KEY,
+): Promise<PollLock | null> {
+  const res = await client.query("SELECT pg_try_advisory_lock($1) AS locked", [key]);
   if (res.rows[0]?.locked !== true) {
     client.release();
     return null;
@@ -37,7 +40,7 @@ export async function acquirePollLock(client: LockClient): Promise<PollLock | nu
   return {
     async release() {
       try {
-        await client.query("SELECT pg_advisory_unlock($1)", [POLL_LOCK_KEY]);
+        await client.query("SELECT pg_advisory_unlock($1)", [key]);
       } finally {
         client.release();
       }

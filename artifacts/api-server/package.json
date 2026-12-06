@@ -9,10 +9,14 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "bot": "node --enable-source-maps ./dist/bot/worker.mjs",
     "bot:dev": "node --import tsx ./src/bot/worker.ts",
-    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts src/lib/admin.test.ts src/bot/handler.test.ts src/bot/lock.test.ts src/routes/admin.test.ts src/routes/admin-courses.test.ts",
+    "video": "node --enable-source-maps ./dist/worker/video-worker.mjs",
+    "video:dev": "node --import tsx ./src/worker/video-worker.ts",
+    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts src/lib/admin.test.ts src/lib/playback.test.ts src/lib/queue.test.ts src/lib/process.test.ts src/bot/handler.test.ts src/bot/lock.test.ts src/routes/admin.test.ts src/routes/admin-courses.test.ts src/routes/uploads.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
     "cookie-parser": "^1.4.7",

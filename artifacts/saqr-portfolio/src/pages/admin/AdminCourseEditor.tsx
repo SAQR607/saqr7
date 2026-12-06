@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import AdminShell, { useAdminShell } from "./AdminShell";
 import { adminApi } from "./adminAuth";
+import LessonVideoUpload from "./LessonVideoUpload";
 
 // ── API shapes (mirror routes/admin-courses.ts) ──────────────────────────────
 
@@ -829,6 +830,8 @@ function LessonEditor({
           </Field>
         )}
       </div>
+
+      {type === "video" && <LessonVideoUpload lessonId={lesson.id} disabled={busy} />}
 
       {type === "text" && (
         <Field label={c.content}>

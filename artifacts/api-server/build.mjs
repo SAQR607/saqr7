@@ -15,10 +15,11 @@ async function buildAll() {
   await rm(distDir, { recursive: true, force: true });
 
   await esbuild({
-    // Two independent processes: the Express API and the bot polling worker.
+    // Independent processes: Express API, bot polling worker, video worker.
     entryPoints: [
       path.resolve(artifactDir, "src/index.ts"),
       path.resolve(artifactDir, "src/bot/worker.ts"),
+      path.resolve(artifactDir, "src/worker/video-worker.ts"),
     ],
     platform: "node",
     bundle: true,

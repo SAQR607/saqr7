@@ -28,6 +28,22 @@ const EnvSchema = z
     TRUST_PROXY: z.coerce.number().int().min(0).max(10).optional(),
     // Optional: chat that receives contact-form messages.
     TELEGRAM_CHAT_ID: z.string().min(1).optional(),
+    // ── Cloudflare R2 (S3-compatible, M4) — server-side ONLY, never in the
+    // frontend. Upload/playback routes answer 503 until these are set.
+    R2_ACCOUNT_ID: z.string().min(1).optional(),
+    R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+    R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+    R2_BUCKET: z.string().min(1).optional(),
+    // Optional endpoint override (e.g. MinIO in local integration tests).
+    R2_ENDPOINT: z.string().url().optional(),
+    // Secret that signs short-lived playback tokens (HMAC-SHA256). Required
+    // for video playback; rotate by invalidating outstanding tokens.
+    PLAYBACK_SIGNING_SECRET: z.string().min(32).optional(),
+    // Optional overrides; sensible defaults exist (see config/limits.ts).
+    FFMPEG_PATH: z.string().min(1).optional(),
+    FFPROBE_PATH: z.string().min(1).optional(),
+    VIDEO_MAX_UPLOAD_BYTES: z.coerce.number().int().positive().optional(),
+    VIDEO_UPLOAD_TTL_HOURS: z.coerce.number().int().positive().max(168).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") return;
