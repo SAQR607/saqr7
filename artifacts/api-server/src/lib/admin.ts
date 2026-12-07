@@ -16,7 +16,11 @@ export type Permission =
   | "courses:read"
   | "courses:write"
   | "courses:publish"
-  | "courses:archive";
+  | "courses:archive"
+  // Financial module (M5): OWNER-ONLY — supervisors can never approve
+  // payments, refunds or change coupons, whatever the frontend shows.
+  | "finance:read"
+  | "finance:write";
 
 const PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = {
   owner: new Set<Permission>([
@@ -24,6 +28,8 @@ const PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = {
     "courses:write",
     "courses:publish",
     "courses:archive",
+    "finance:read",
+    "finance:write",
   ]),
   // Supervisors may prepare and edit content but never change public
   // visibility (publish/unpublish/archive) — owner-only actions.

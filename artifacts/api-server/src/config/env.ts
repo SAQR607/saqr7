@@ -44,6 +44,18 @@ const EnvSchema = z
     FFPROBE_PATH: z.string().min(1).optional(),
     VIDEO_MAX_UPLOAD_BYTES: z.coerce.number().int().positive().optional(),
     VIDEO_UPLOAD_TTL_HOURS: z.coerce.number().int().positive().max(168).optional(),
+    // ── XPay (M5) ─?" server-side ONLY, never VITE_*. All optional: without a
+    // secret key the checkout answers 503 xpay_not_configured and manual
+    // payments keep working. Sandbox and live keys must never be mixed.
+    XPAY_MODE: z.enum(["sandbox", "live"]).default("sandbox"),
+    XPAY_SECRET_KEY: z.string().min(1).optional(), // sk_test_* / sk_live_*
+    XPAY_PUBLISHABLE_KEY: z.string().min(1).optional(), // pk_* (frontend-ready)
+    XPAY_WEBHOOK_SECRET: z.string().min(1).optional(), // whsec_*
+    // Public base URL used for checkout return/cancel redirects (no path).
+    PUBLIC_BASE_URL: z.string().url().optional(),
+    // Resend (M5): transactional email from noreply@saqr7.tech. Optional —
+    // without it, auth/financial emails are skipped and logged, never fatal.
+    RESEND_API_KEY: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") return;

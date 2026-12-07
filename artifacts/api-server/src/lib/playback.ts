@@ -85,17 +85,19 @@ export function verifyPlaybackToken(
  *
  * - Admins (owner/supervisor): always.
  * - Free published courses: any authenticated user (no payment involved).
- * - Paid courses: DENIED until M5 ships real enrollment records.
- *
- * shortcut: enrollment table arrives in M5 — paid-course playback stays
- * closed until then instead of pretending purchases exist.
+ * - Paid courses: requires an ACTIVE enrollment — re-checked by callers both
+ *   when a token is issued AND on every asset request (M5), so a refunded or
+ *   revoked enrollment stops working immediately, not at token expiry.
  */
 export function canViewCourse(
   user: { id: string; role: string },
   course: { priceMinor: number; status: string },
   adminRole: AdminRole | null,
+  enrolled: boolean,
 ): boolean {
   if (adminRole) return true;
   if (course.status !== "published") return false;
-  return course.priceMinor === 0 && user.role === "student";
+  if (user.role !== "student" && user.role !== "admin") return false;
+  if (course.priceMinor === 0) return true;
+  return enrolled;
 }

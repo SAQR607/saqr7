@@ -50,6 +50,7 @@ export default function Navbar() {
     { to: "/consultations", label: lang === "ar" ? "الاستشارات" : "Consultations" },
     { to: "/services", label: t.nav.services },
     { to: "/contact", label: t.nav.contact },
+    { to: "/login", label: lang === "ar" ? "دخول" : "Sign in" },
   ];
 
   const isDark = mounted && (resolvedTheme ?? theme) === "dark";

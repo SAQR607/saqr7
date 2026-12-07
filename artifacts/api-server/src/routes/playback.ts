@@ -4,7 +4,7 @@ import { eq } from "@workspace/db";
 import { courses, lessons, users } from "@workspace/db";
 import { getDb } from "../db";
 import { getSession } from "../lib/sessions";
-import { COOKIE_NAME, getAuthedAdmin } from "../lib/guard";
+import { COOKIE_NAME, STUDENT_COOKIE_NAME, getAuthedAdmin } from "../lib/guard";
 import { resolveAdminRole } from "../lib/admin";
 import { env } from "../config/env";
 import {
@@ -12,6 +12,7 @@ import {
   issuePlaybackToken,
   verifyPlaybackToken,
 } from "../lib/playback";
+import { hasActiveEnrollment } from "../lib/enrollment";
 import {
   getStorage,
   manifestKey,
@@ -43,7 +44,9 @@ const tokenBody = z.object({ lessonId: z.string().uuid() });
 
 /** Any active session (admins today; students once M5 login ships). */
 async function getSessionUser(req: import("express").Request) {
-  const raw = req.cookies?.[COOKIE_NAME];
+  // Either cookie may carry a session: admin (path /api/admin) or student
+  // (path /api). The token's `u` must match whichever user resolves.
+  const raw = req.cookies?.[STUDENT_COOKIE_NAME] ?? req.cookies?.[COOKIE_NAME];
   if (typeof raw !== "string" || !raw) return null;
   const session = await getSession(raw);
   if (!session) return null;
@@ -83,8 +86,11 @@ router.post("/token", async (req, res) => {
   if (!lesson) return res.status(404).json({ error: "not_found" });
   const course = lesson.section.course;
 
-  if (!canViewCourse(user, course, adminRole)) {
-    // Paid course without enrollment (M5), unpublished, or foreign identity.
+  // Enrollment is re-read at issuance: a refunded/revoked enrollment yields no
+  // new tokens even if the student still holds an old one.
+  const enrolled = await hasActiveEnrollment(user.id, course.id);
+  if (!canViewCourse(user, course, adminRole, enrolled)) {
+    // Paid course without enrollment, unpublished, or foreign identity.
     return res.status(403).json({ error: "forbidden" });
   }
   if (lesson.videoStatus !== "ready" || !lesson.videoKey) {
@@ -122,6 +128,14 @@ router.get("/:token/*asset", async (req, res) => {
   const payload = verifyPlaybackToken(String(req.params.token ?? ""));
   if (!payload) return res.status(403).json({ error: "invalid_token" });
 
+  // USER BINDING (M5 hardening): a signed token is not enough — the request
+  // must come from the session of the user the token was minted for. This
+  // closes cross-account token sharing (expired/revoked sessions and inactive
+  // accounts fall out of getSession/getSessionUser too).
+  const requester = await getSessionUser(req);
+  if (!requester) return res.status(401).json({ error: "unauthenticated" });
+  if (requester.id !== payload.u) return res.status(403).json({ error: "forbidden" });
+
   const db = getDb();
   const lesson = await db.query.lessons.findFirst({
     where: eq(lessons.id, payload.l),
@@ -135,6 +149,19 @@ router.get("/:token/*asset", async (req, res) => {
     return res.status(404).json({ error: "not_found" });
   }
   if (lesson.videoStatus !== "ready") return res.status(409).json({ error: "video_not_ready" });
+
+  // ENROLLMENT RE-CHECK AT SERVE TIME (M5): the token's TTL must not outlive
+  // a refund or admin revocation — paid content is re-authorized per request.
+  // Admin preview is re-verified server-side here too: role alone is not a
+  // bypass, the identity must still resolve to an allowlisted admin.
+  const course = lesson.section.course;
+  if (course.priceMinor > 0) {
+    const admin = requester.role === "admin" ? await getAuthedAdmin(req) : null;
+    if (!admin) {
+      const enrolled = await hasActiveEnrollment(requester.id, course.id);
+      if (!enrolled) return res.status(403).json({ error: "forbidden" });
+    }
+  }
 
   const rawAsset = req.params.asset;
   const rest = (Array.isArray(rawAsset) ? rawAsset.join("/") : String(rawAsset ?? ""))

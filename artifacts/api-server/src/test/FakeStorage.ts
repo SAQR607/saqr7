@@ -92,6 +92,12 @@ export class FakeStorage implements Storage {
     }
   }
 
+  /** Test double for owner-only temporary receipt access. */
+  async getSignedReadUrl(key: string, expiresInSeconds: number): Promise<string> {
+    if (!this.objects.has(key)) throw new Error("object_not_found");
+    return `fake-r2://read/${key}?expires=${expiresInSeconds}`;
+  }
+
   text(key: string): string {
     const obj = this.objects.get(key);
     if (!obj) throw new Error(`missing ${key}`);

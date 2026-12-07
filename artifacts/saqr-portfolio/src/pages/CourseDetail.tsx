@@ -106,11 +106,20 @@ export default function CourseDetailPage() {
           )}
         </div>
 
-        {/* Honest placeholder — payments land in M5, no fake checkout here. */}
+        {/* Real checkout (M5): server quotes the price on the next screen. */}
         <Alert>
           <ShoppingCart className="size-4" />
           <AlertTitle>{c.purchaseTitle}</AlertTitle>
-          <AlertDescription>{c.purchaseNote}</AlertDescription>
+          <AlertDescription className="flex flex-col sm:flex-row sm:items-center gap-3 mt-1">
+            <span>{c.purchaseNote}</span>
+            {course.priceMinor > 0 && (
+              <Link href={`/checkout/${course.slug}`} className="sm:ms-auto">
+                <Button size="sm" className="shrink-0">
+                  {c.buyNow} — {priceText}
+                </Button>
+              </Link>
+            )}
+          </AlertDescription>
         </Alert>
 
         <Card>

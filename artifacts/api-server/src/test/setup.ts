@@ -34,3 +34,11 @@ process.env.TRUST_PROXY = "1";
 // Dummy URL: pg's Pool is lazy and setDbForTest() swaps in an in-memory
 // PGlite before any query runs — nothing ever connects to this address.
 process.env.DATABASE_URL = "postgresql://test@localhost:5432/test";
+// M5: dummy XPay credentials so the checkout/webhook code paths run its REAL
+// verification logic. The webhook secret is only ever used to HMAC-sign test
+// fixtures — no merchant credential exists anywhere in this repository.
+process.env.XPAY_MODE = "sandbox";
+process.env.XPAY_SECRET_KEY = "sk_test_dummy_not_a_real_credential";
+process.env.XPAY_PUBLISHABLE_KEY = "pk_test_dummy_not_a_real_credential";
+process.env.XPAY_WEBHOOK_SECRET = "whsec_test_0123456789abcdef0123456789abcdef";
+process.env.PUBLIC_BASE_URL = "http://localhost:4173";

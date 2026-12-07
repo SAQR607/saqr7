@@ -42,7 +42,17 @@ async function studentSession(name: string): Promise<string> {
     .values({ fullName: name, role: "student", status: "active" })
     .returning();
   const { rawToken } = await createSession(user.id);
-  return `saqr_admin=${rawToken}`;
+  return `saqr_student=${rawToken}`;
+}
+
+/** Last student id created by studentSession() — used for binding checks. */
+async function studentIdFromCookie(cookie: string): Promise<string> {
+  const raw = cookie.slice(cookie.indexOf("=") + 1);
+  const { hashSessionToken } = await import("./sessions");
+  const session = await getDb().query.sessions.findFirst({
+    where: eq((await import("@workspace/db")).sessions.id, hashSessionToken(raw)),
+  });
+  return session!.userId;
 }
 
 async function makeCourse(opts: {
@@ -250,15 +260,15 @@ test("valid token serves master playlist, variant playlist and segment", async (
     token: string;
   };
 
-  const master = await getAsset(`/api/playback/${token}/master.m3u8`);
+  const master = await getAsset(`/api/playback/${token}/master.m3u8`, studentA);
   assert.equal(master.status, 200);
   assert.match(master.headers.get("content-type") ?? "", /mpegurl/);
   assert.match(await master.text(), /#EXTM3U/);
 
-  const variant = await getAsset(`/api/playback/${token}/360p/index.m3u8`);
+  const variant = await getAsset(`/api/playback/${token}/360p/index.m3u8`, studentA);
   assert.equal(variant.status, 200);
 
-  const segment = await getAsset(`/api/playback/${token}/360p/seg_000.ts`);
+  const segment = await getAsset(`/api/playback/${token}/360p/seg_000.ts`, studentA);
   assert.equal(segment.status, 200);
   const bytes = new Uint8Array(await segment.arrayBuffer());
   assert.equal(bytes[0], 0x47); // TS sync byte
@@ -274,14 +284,20 @@ test("expired or tampered tokens are rejected at serve time", async () => {
     { l: readyFreeLessonId, c: "x", u: "u" },
     Math.floor(Date.now() / 1000) - PLAYBACK_TOKEN_TTL_SECONDS - 10,
   );
-  assert.equal((await getAsset(`/api/playback/${old.token}/master.m3u8`)).status, 403);
+  assert.equal(
+    (await getAsset(`/api/playback/${old.token}/master.m3u8`, studentA)).status,
+    403,
+  );
 
   // Swap the signature.
   const [body] = token.split(".");
-  assert.equal((await getAsset(`/api/playback/${body}.AAAA/master.m3u8`)).status, 403);
+  assert.equal(
+    (await getAsset(`/api/playback/${body}.AAAA/master.m3u8`, studentA)).status,
+    403,
+  );
 
   // Nonsense path segments under a valid token.
-  assert.equal((await getAsset(`/api/playback/${token}/..%2Fsecrets`)).status, 400);
+  assert.equal((await getAsset(`/api/playback/${token}/..%2Fsecrets`, studentA)).status, 400);
 });
 
 test("cross-course token is rejected (payload bound to the lesson's course)", async () => {
@@ -289,9 +305,9 @@ test("cross-course token is rejected (payload bound to the lesson's course)", as
   const forged = issuePlaybackToken({
     l: readyFreeLessonId,
     c: "00000000-0000-4000-8000-000000000000",
-    u: "someone",
+    u: "student",
   });
-  const res = await getAsset(`/api/playback/${forged.token}/master.m3u8`);
+  const res = await getAsset(`/api/playback/${forged.token}/master.m3u8`, studentA);
   assert.equal(res.status, 403);
 });
 
@@ -302,9 +318,10 @@ test("assets of an unpublished course stop serving even with a valid token", asy
       where: eq(lessons.id, readyDraftLessonId),
       with: { section: true },
     }))!.section.courseId,
-    u: "student",
+    // Correct user binding — only the PUBLICATION check may reject this one.
+    u: await studentIdFromCookie(studentA),
   });
-  const res = await getAsset(`/api/playback/${forged.token}/master.m3u8`);
+  const res = await getAsset(`/api/playback/${forged.token}/master.m3u8`, studentA);
   assert.equal(res.status, 404, "unpublished = same 404 as missing");
 });
 
@@ -313,9 +330,162 @@ test("path traversal cannot escape the lesson prefix", async () => {
     token: string;
   };
   for (const evil of ["..%2Fmaster.m3u8", "%2e%2e%2fmaster.m3u8", "....//master.m3u8"]) {
-    const res = await getAsset(`/api/playback/${token}/${evil}`);
+    const res = await getAsset(`/api/playback/${token}/${evil}`, studentA);
     assert.ok(res.status === 400 || res.status === 404, `${evil} → ${res.status}`);
   }
+});
+
+// ── M5 Section 3.F: the ASSET ROUTE is the authorization boundary ──────────
+//
+// Every case below hits the real `GET /api/playback/:token/<asset>` route.
+// A signed token alone is NEVER authorization: the session cookie must belong
+// to the user the token was minted for, and the account/session/enrollment
+// must still be valid at SERVE time.
+
+test("F1 — asset request with no session is 401 even with a valid token", async () => {
+  const { token } = (await (await requestToken(readyFreeLessonId, studentA)).json()) as {
+    token: string;
+  };
+  const res = await getAsset(`/api/playback/${token}/master.m3u8`);
+  assert.equal(res.status, 401);
+});
+
+test("F2 — student B cannot replay student A's token (cross-account)", async () => {
+  const { token } = (await (await requestToken(readyFreeLessonId, studentA)).json()) as {
+    token: string;
+  };
+  // B holds a perfectly valid session of their own — only the binding fails.
+  const res = await getAsset(`/api/playback/${token}/master.m3u8`, studentB);
+  assert.equal(res.status, 403);
+
+  // Sanity: B's own token for the same lesson still works.
+  const own = (await (await requestToken(readyFreeLessonId, studentB)).json()) as { token: string };
+  assert.equal(
+    (await getAsset(`/api/playback/${own.token}/master.m3u8`, studentB)).status,
+    200,
+  );
+});
+
+test("F3 — expired and revoked sessions are rejected at serve time", async () => {
+  const { token } = (await (await requestToken(readyFreeLessonId, studentA)).json()) as {
+    token: string;
+  };
+  const raw = studentA.slice(studentA.indexOf("=") + 1);
+  const { hashSessionToken } = await import("./sessions");
+  const { sessions } = await import("@workspace/db");
+
+  // Expired: move the expiry into the past (row still exists, not revoked).
+  await getDb()
+    .update(sessions)
+    .set({ expiresAt: new Date(Date.now() - 1000) })
+    .where(eq(sessions.id, hashSessionToken(raw)));
+  assert.equal((await getAsset(`/api/playback/${token}/master.m3u8`, studentA)).status, 401);
+
+  // Revoked: back to valid expiry, then revoke.
+  await getDb()
+    .update(sessions)
+    .set({ expiresAt: new Date(Date.now() + 60_000), revokedAt: null })
+    .where(eq(sessions.id, hashSessionToken(raw)));
+  assert.equal((await getAsset(`/api/playback/${token}/master.m3u8`, studentA)).status, 200);
+
+  await getDb()
+    .update(sessions)
+    .set({ revokedAt: new Date() })
+    .where(eq(sessions.id, hashSessionToken(raw)));
+  assert.equal((await getAsset(`/api/playback/${token}/master.m3u8`, studentA)).status, 401);
+
+  // Restore for the remaining tests (fresh session for student A).
+  studentA = await studentSession("Student A (restored)");
+});
+
+test("F4 — suspended/deleted account loses asset access immediately", async () => {
+  const { token } = (await (await requestToken(readyFreeLessonId, studentA)).json()) as {
+    token: string;
+  };
+  const userId = await studentIdFromCookie(studentA);
+  await getDb().update(users).set({ status: "suspended" }).where(eq(users.id, userId));
+  assert.equal((await getAsset(`/api/playback/${token}/master.m3u8`, studentA)).status, 401);
+
+  await getDb().update(users).set({ status: "active" }).where(eq(users.id, userId));
+  assert.equal((await getAsset(`/api/playback/${token}/master.m3u8`, studentA)).status, 200);
+});
+
+test("F5 — token minted for another user id never serves (wrong u)", async () => {
+  const foreign = issuePlaybackToken({
+    l: readyFreeLessonId,
+    c: (await getDb().query.lessons.findFirst({
+      where: eq(lessons.id, readyFreeLessonId),
+      with: { section: true },
+    }))!.section.courseId,
+    u: "00000000-0000-4000-8000-000000000000",
+  });
+  assert.equal(
+    (await getAsset(`/api/playback/${foreign.token}/master.m3u8`, studentA)).status,
+    403,
+  );
+});
+
+test("F6 — paid course requires an active enrollment at issuance AND serve time", async () => {
+  const course = (await getDb().query.lessons.findFirst({
+    where: eq(lessons.id, readyPaidLessonId),
+    with: { section: { with: { course: true } } },
+  }))!.section.course;
+  const { enrollments } = await import("@workspace/db");
+  const userId = await studentIdFromCookie(studentA);
+
+  // No enrollment -> no token.
+  assert.equal((await requestToken(readyPaidLessonId, studentA)).status, 403);
+
+  // Grant a lifetime enrollment (as markOrderPaid() does).
+  await getDb()
+    .insert(enrollments)
+    .values({ userId, courseId: course.id, status: "active" });
+  const granted = await requestToken(readyPaidLessonId, studentA);
+  assert.equal(granted.status, 200, "enrolled student gets a token");
+  const { token } = (await granted.json()) as { token: string };
+  assert.equal((await getAsset(`/api/playback/${token}/master.m3u8`, studentA)).status, 200);
+
+  // Serve-time re-check: flipping the enrollment to revoked kills the very
+  // same unexpired token on its next request.
+  await getDb()
+    .update(enrollments)
+    .set({ status: "revoked", revokedAt: new Date(), revokedReason: "test" })
+    .where(eq(enrollments.userId, userId));
+  assert.equal(
+    (await getAsset(`/api/playback/${token}/master.m3u8`, studentA)).status,
+    403,
+    "revoked enrollment rejects the asset request",
+  );
+  // And no NEW token is minted either.
+  assert.equal((await requestToken(readyPaidLessonId, studentA)).status, 403);
+
+  // Refunded behaves the same way (refund is not a request — it is recorded).
+  await getDb()
+    .update(enrollments)
+    .set({ status: "refunded", revokedAt: new Date(), revokedReason: "refund" })
+    .where(eq(enrollments.userId, userId));
+  const afterRefund = await requestToken(readyPaidLessonId, studentA);
+  assert.equal(afterRefund.status, 403);
+
+  await getDb().delete(enrollments).where(eq(enrollments.userId, userId));
+});
+
+test("F7 — admin preview is re-verified server-side, not a blanket bypass", async () => {
+  // Owner session on a paid course: allowed, because getAuthedAdmin() still
+  // resolves them to the allowlist at serve time.
+  const adminToken = (await (await requestToken(readyPaidLessonId, adminCookie)).json()) as {
+    token: string;
+  };
+  assert.equal(
+    (await getAsset(`/api/playback/${adminToken.token}/master.m3u8`, adminCookie)).status,
+    200,
+  );
+
+  // Same admin token presented with a STUDENT session: 403 (binding fails).
+  assert.equal(
+    (await getAsset(`/api/playback/${adminToken.token}/master.m3u8`, studentA)).status,
+    403,
+  );
 });
 
 // ── Public API leakage ──────────────────────────────────────────────────────

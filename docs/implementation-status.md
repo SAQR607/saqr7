@@ -1,10 +1,10 @@
 # SAQR Platform — Implementation Status
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Current milestone
 
-**Milestone 4 — Cloudflare R2 video infrastructure** complete → **Milestone 5** next (enrollments + payments; purchasing stays disabled until then). M2 live validation and live R2 verification remain blocked on owner-provisioned infrastructure/credentials.
+**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6** next (live courses & training). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS and M2/M4 live validation remain blocked on owner-provisioned credentials.
 
 ## Completed
 
@@ -161,7 +161,33 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 **Not verified live (external blockers):** real Cloudflare R2 account (no credentials in this environment — presign/CORS/multipart against Cloudflare untested), Cloudflare Worker edge playback auth, HTTPS staging.
 
-## Exit criteria
+### Milestone 5 — Authentication, Payments & Enrollment (2026-12-07)
+
+**Playback security (M4 hardening, implemented first):** the asset route reads the authenticated session cookie, validates it server-side (exists/active/unexpired/unrevoked), resolves the user and compares it to the token's `payload.u` — a signed token alone is never authorization. Enrollment is re-checked at token issuance AND on every serve; refunded/revoked enrollment rejects subsequent requests immediately. Admin preview is re-verified server-side, not a blanket bypass. Covered by tests F1–F7 hitting the actual protected route.
+
+**Student auth** (`routes/auth.ts`): email register/verify/login/logout/password reset; scrypt passwords; sessions stored as SHA-256 hashes; raw verification/reset tokens hashed at rest (single-use, TTL 24 h / 1 h); enumeration-safe answers (register/forgot/resend always 202); rate limits per IP and per email; separate `saqr_student` cookie (path `/api`, SameSite=Strict). Emails go through Resend (`noreply@saqr7.tech`) with idempotent dedupe keys.
+
+**Financial schema** (`lib/db/src/schema/finance.ts`, migration `0004`): orders, order_items, payment_attempts, payment_transactions, manual_payments, enrollments, coupons, coupon_usage, refund_requests, refund_transactions, webhook_events, financial_audit_events, payment_instructions, notifications. EGP integer piastres everywhere; immutable price snapshots on order items; unique open enrollment; all state transitions transactional.
+
+**Checkout** (`routes/checkout.ts` + `lib/finance.ts`): server owns every number — course price read inside the order transaction, coupons re-quoted with `FOR UPDATE` (concurrency-safe), client-sent totals ignored. Open order for the same (user, course) is reused idempotently and re-quoted. States: awaiting_payment → processing → awaiting_manual_verification / paid / failed / expired / cancelled. `markOrderPaid` is the single paid path (webhook or owner-approved manual), idempotent, creates the enrollment atomically. Lifetime enrollment only after verified full payment.
+
+**XPay** (`lib/xpay.ts`): hosted checkout sessions per official docs (`POST /checkout/sessions`, `priceData` line items, EGP only, redirect back to the order page), refund API (`POST /refunds`) where SUCCEEDED alone marks money returned. Server-side keys only; honest 503 + manual-payment fallback when unconfigured — no fake payment page. Adapter built from published contract; injectable transport for tests with dummy credentials.
+
+**Webhook** (`routes/webhook.ts`): raw-body HMAC-SHA256 over `${t}.${rawBody}` from `XPay-Signature: t=..,v1=..`, ±300 s replay window, constant-time compare, JSON parsed only after verification, event-id dedupe (duplicate → `{duplicate:true}`), idempotent fulfillment, 400 on bad signature, 503 if secret unset, 500 + `failed` status on fulfillment error so XPay retries.
+
+**Manual wallet/InstaPay**: evidence validated before storage (JPEG/PNG/WebP magic bytes, 1 KB–5 MB, canonical base64 round-trip), server-generated key under private `payment-proofs/`, owner gets a temporary signed read URL (5 min) in the Mini App. A receipt is NEVER proof — approval requires the owner to verify the transfer independently; explicit `confirm: <id>` on every money-moving action.
+
+**Coupons**: percentage discounts, active window, max uses, per-user limit, course scoping; usage rows created inside the order transaction (no double-spend under concurrency).
+
+**Refunds**: student request (14-day window) → under review → approved/rejected → XPay execution or owner-confirmed external transfer → enrollment revoked immediately on completion. Every step audited (`financial_audit_events`) and notified idempotently (Resend + Telegram).
+
+**Frontend**: real Login / Register / ForgotPassword / ResetPassword / VerifyEmail pages (token links survive the locale redirect), `/checkout/:slugOrOrderId` (server-quoted summary, coupon, XPay redirect, manual upload with base64 receipt, status polling, refund request), student dashboard with own orders, CourseDetail "Buy now" button, navbar sign-in, Telegram Mini App finance console (`/admin/finance`: overview, manual review with evidence, refunds, coupons, audit log — owner-only, two-tap confirmation), AR/EN strings for all of it.
+
+**Tests: 123/123 passing** (100 pre-existing incl. Section-3 playback suite + 23 new in `src/routes/m5.test.ts` covering auth lifecycle, enumeration safety, rate limits, server-side totals, forged payloads, coupon concurrency, webhook signature/replay/dedupe, enrollment→playback→refund revocation, manual evidence validation, owner-only finance guards). Typecheck, production build and secret scan green.
+
+**Evidence level: locally implemented + locally tested.** NOT sandbox-tested (no XPay credentials), NOT merchant-approved, NOT live-tested. No production payment readiness is claimed.
+
+
 
 - [x] M0: secret removed, scanning + env validation, typecheck + build, committed
 - [x] M1: routing structure, design system, themes, bilingual routing + RTL, DB foundation, backend structure, auth pieces, Telegram initData helper, tests
@@ -169,13 +195,17 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - [x] M2 hardening: single-poller advisory lock, distinct server-side supervisor permissions
 - [x] M3: course schema + migration, admin CRUD API, publish lifecycle, public read API (published only), Mini App course management UI, 60 tests
 - [x] M4: R2 direct uploads + multipart, FFmpeg/HLS worker (single-job), playback tokens, public course pages, admin upload UI, 93 tests
+- [x] M5: playback session↔token binding (Section 3), student auth, financial schema + migration, checkout/coupons/manual/refunds, XPay adapter + webhook security, owner-only finance console, 123 tests
+- [ ] M5: XPay sandbox test + merchant approval — **blocked on owner** (sandbox keys, then merchant onboarding; wallet settlement must be confirmed before any live payment)
+- [ ] M5: Resend live delivery — **blocked on owner** (API key + verified `saqr7.tech` sending domain)
+- [ ] M5: R2 payment proofs live — **blocked on owner** (same R2 token as M4, see `docs/cloudflare-r2-setup.md`)
 - [ ] M1/M2: staging deployment — **blocked on owner** (needs staging host + provisioned PostgreSQL + HTTPS domain for the Mini App; production `www.saqr7.tech` untouched, no DNS changes without approval)
 - [ ] M2: live validation against a real Telegram Mini App on HTTPS staging (blocked on the same infrastructure)
 - [ ] M4: live R2 verification — **blocked on owner** (Cloudflare bucket + API token; see `docs/cloudflare-r2-setup.md`)
 
 ## Next milestone
 
-**Milestone 5** — enrollments + payments (the purchase notice on course pages flips to a real checkout only then; paid-course playback access currently denies by design). Do not start until the M4 report is acknowledged.
+**Milestone 6** — live courses & training (registration, capacity limits, automatic seat closure, payment requirements, Google Meet links, scheduling, notifications, recording access). Google Meet/Calendar credentials are requested only when that integration is reached.
 
 ## Technical blockers
 
@@ -190,8 +220,9 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - `4e80a25` Milestone 1 backend: DB schema + migration, env validation, scrypt/Telegram/session libraries, tests
 - `a2bb39f` Milestone 2: Telegram admin — identity, auth API, session cookies, Mini App shell, bot worker, 37 tests
 - `0e664d7` Milestone 3: course content management — schema, admin API, publish lifecycle, Mini App editor UI, M2 hardening, 60 tests
-- Milestone 4: Cloudflare R2 video infrastructure — direct uploads, FFmpeg/HLS worker, playback tokens, public course pages, upload UI, 93 tests (this commit)
+- Milestone 4: Cloudflare R2 video infrastructure — direct uploads, FFmpeg/HLS worker, playback tokens, public course pages, upload UI, 93 tests
+- Milestone 5: authentication, payments & enrollment — playback session binding, student auth, financial schema, checkout/XPay/webhook, owner-only finance console, 123 tests (this commit)
 
 ## Next concrete action
 
-Owner: (1) provision staging (host + PostgreSQL + HTTPS domain) and set `TELEGRAM_OWNER_ID`, `TELEGRAM_SUPERVISOR_ID`, `TELEGRAM_MINI_APP_URL`, `ALLOWED_ORIGINS`; (2) create the R2 bucket + API token per `docs/cloudflare-r2-setup.md` and set `R2_*` + `PLAYBACK_SIGNING_SECRET`; then validate Mini App login, video upload→processing→playback, and the public course pages live. Milestone 5 (payments) starts only after the M4 report is acknowledged.
+Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M6.

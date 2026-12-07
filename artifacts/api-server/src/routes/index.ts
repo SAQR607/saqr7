@@ -3,12 +3,22 @@ import healthRouter from "./health";
 import adminRouter from "./admin";
 import adminCoursesRouter from "./admin-courses";
 import adminUploadsRouter from "./admin-uploads";
+import adminFinanceRouter from "./admin-finance";
 import coursesRouter from "./courses";
 import playbackRouter from "./playback";
+import authRouter from "./auth";
+import checkoutRouter from "./checkout";
+import webhookRouter from "./webhook";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+// Student accounts (M5): register / verify / login / logout / password reset.
+router.use("/auth", authRouter);
+// Orders, XPay checkout sessions, manual payments, refunds (M5).
+router.use("/checkout", checkoutRouter);
+// XPay webhook — raw-body HMAC verification (mounted in app.ts before JSON).
+router.use("/webhooks/xpay", webhookRouter);
 // Public read API — published courses only (see routes/courses.ts).
 router.use("/courses", coursesRouter);
 // Short-lived playback tokens + token-protected HLS assets (M4).
@@ -17,6 +27,9 @@ router.use("/playback", playbackRouter);
 router.use("/admin/courses", adminCoursesRouter);
 // Direct-to-R2 video upload sessions (M4).
 router.use("/admin", adminUploadsRouter);
+// Financial administration — owner-only (M5), mounted before the generic
+// /admin auth router like the other feature routers.
+router.use("/admin/finance", adminFinanceRouter);
 router.use("/admin", adminRouter);
 
 export default router;

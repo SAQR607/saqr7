@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { BookOpen, Loader2 } from "lucide-react";
+import { BookOpen, Loader2, Wallet } from "lucide-react";
 import { useLanguage } from "@/i18n";
 import AdminShell, { useAdminShell } from "./AdminShell";
 
@@ -48,8 +48,23 @@ export default function Admin() {
           </span>
         </Link>
 
+        {/* Real module (M5): finance console — server enforces owner-only. */}
+        <Link
+          href="/admin/finance"
+          className="glass-card p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <Wallet className="h-5 w-5 text-primary" aria-hidden />
+            <h2 className="font-semibold text-sm">{t.admin.modules[3]!.name}</h2>
+          </div>
+          <p className="text-muted-foreground text-xs mt-1">{t.admin.modules[3]!.desc}</p>
+          <span className="mt-auto self-start text-[11px] font-medium text-primary border border-primary/30 rounded-full px-2.5 py-1">
+            {t.admin.modules[3]!.name} →
+          </span>
+        </Link>
+
         {/* Honest placeholders: these modules are NOT implemented yet. */}
-        {t.admin.modules.slice(1).map((m) => (
+        {t.admin.modules.slice(1, 3).map((m) => (
           <div key={m.name} className="glass-card p-5 flex flex-col gap-3">
             <div>
               <h2 className="font-semibold text-sm">{m.name}</h2>

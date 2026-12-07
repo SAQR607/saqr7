@@ -6,6 +6,9 @@ import { getSession } from "./sessions";
 import { getDb } from "../db";
 
 export const COOKIE_NAME = "saqr_admin";
+// Student sessions (M5) use a distinct cookie so an admin session can never be
+// read as a student one (and vice versa); both are HttpOnly, SHA-256 at rest.
+export const STUDENT_COOKIE_NAME = "saqr_student";
 
 export interface AuthedAdmin {
   user: User;

@@ -133,6 +133,8 @@ export interface Storage {
   putFile(key: string, filePath: string, contentType: string): Promise<void>;
   /** Best-effort delete of every object under a prefix (replacement cleanup). */
   deletePrefix(prefix: string): Promise<void>;
+  /** Short-lived READ authorization for one private object (owner review). */
+  getSignedReadUrl(key: string, expiresInSeconds: number): Promise<string>;
 }
 
 // ── R2 (production) implementation ──────────────────────────────────────────
@@ -279,6 +281,15 @@ class R2Storage implements Storage {
       }
       token = list.IsTruncated ? list.NextContinuationToken : undefined;
     } while (token);
+  }
+
+  async getSignedReadUrl(key: string, expiresInSeconds: number): Promise<string> {
+    const { client, bucket } = this.ensure();
+    return getSignedUrl(
+      client,
+      new GetObjectCommand({ Bucket: bucket, Key: key }),
+      { expiresIn: expiresInSeconds },
+    );
   }
 }
 

@@ -38,6 +38,11 @@ export const users = pgTable(
     verificationTokenExpiresAt: timestamp("verification_token_expires_at", {
       withTimezone: true,
     }),
+    // Password recovery: same at-rest rule — hash only, never the raw token.
+    resetTokenHash: text("reset_token_hash"),
+    resetTokenExpiresAt: timestamp("reset_token_expires_at", {
+      withTimezone: true,
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -46,6 +46,10 @@ app.use(
   }),
 );
 app.use(cookieParser());
+// XPay webhooks MUST see the raw bytes (HMAC is computed over the exact
+// payload) — this route is mounted before the global JSON parser, per the
+// official Express recipe. Everything else keeps the parsed body.
+app.use("/api/webhooks/xpay", express.raw({ type: "application/json" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

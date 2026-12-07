@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation, useSearch } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { MotionConfig } from "framer-motion";
@@ -35,11 +35,15 @@ import Refunds from "@/pages/legal/Refunds";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
+import ResetPassword from "@/pages/auth/ResetPassword";
+import VerifyEmail from "@/pages/auth/VerifyEmail";
+import Checkout from "@/pages/Checkout";
 import Dashboard from "@/pages/dashboard/Dashboard";
 // ── Telegram Mini App admin (no public marketing chrome) ────────────────────
 import Admin from "@/pages/admin/Admin";
 import AdminCourses from "@/pages/admin/AdminCourses";
 import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
+import AdminFinance from "@/pages/admin/AdminFinance";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +57,7 @@ const isLocale = (v: string | undefined): v is Language => v === "ar" || v === "
  */
 function LanguageGate() {
   const [location, navigate] = useLocation();
+  const search = useSearch(); // keeps ?token=... across the locale redirect
   const match = location.match(/^\/(ar|en)(\/.*)?$/);
   const urlLang = match?.[1];
 
@@ -62,7 +67,10 @@ function LanguageGate() {
 
   if (!match) {
     // "/" and legacy unprefixed paths → same page under the right locale.
-    return <Redirect to={`/${detectLanguage()}${location === "/" ? "" : location}`} />;
+    const qs = search ? `?${search}` : "";
+    return (
+      <Redirect to={`/${detectLanguage()}${location === "/" ? "" : location}${qs}`} />
+    );
   }
 
   const lang = match[1] as Language;
@@ -78,6 +86,7 @@ function LanguageGate() {
           {/* Admin renders full-screen without the public navbar/footer. */}
           <Route path="/admin/courses/:id" component={AdminCourseEditor} />
           <Route path="/admin/courses" component={AdminCourses} />
+          <Route path="/admin/finance" component={AdminFinance} />
           <Route path="/admin" component={Admin} />
           <Route>
             <PublicLayout>
@@ -99,6 +108,9 @@ function LanguageGate() {
                 <Route path="/login" component={Login} />
                 <Route path="/register" component={Register} />
                 <Route path="/forgot-password" component={ForgotPassword} />
+                <Route path="/reset-password" component={ResetPassword} />
+                <Route path="/verify-email" component={VerifyEmail} />
+                <Route path="/checkout/:param" component={Checkout} />
                 <Route path="/dashboard" component={Dashboard} />
                 <Route path="/dashboard/*" component={Dashboard} />
                 <Route component={NotFound} />
