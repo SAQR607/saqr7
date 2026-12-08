@@ -1,14 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
-import { and, eq, sessions, users } from "@workspace/db";
+import { and, eq } from "@workspace/db";
 import {
   manualPayments,
   orders,
   paymentAttempts,
   paymentInstructions,
 } from "@workspace/db";
-import { csrfGuard, STUDENT_COOKIE_NAME } from "../lib/guard";
-import { hashSessionToken } from "../lib/sessions";
+import { csrfGuard, requireStudent } from "../lib/guard";
 import { rateLimit } from "../lib/rate-limit";
 import { getDb } from "../db";
 import { env } from "../config/env";
@@ -16,7 +15,6 @@ import {
   createOrder,
   loadPurchasableCourse,
   openRefundRequest,
-  requireVerifiedStudent,
   submitManualPayment,
   canRequestRefund,
   listUserOrders,
@@ -39,39 +37,6 @@ const router = Router();
 router.use(csrfGuard);
 
 const uuid = z.string().uuid();
-
-/** Resolves the student session cookie to a verified student (or an error). */
-async function sessionStudent(
-  req: import("express").Request,
-): Promise<
-  { ok: true; user: typeof users.$inferSelect } | { ok: false; error: string }
-> {
-  const raw = req.cookies?.[STUDENT_COOKIE_NAME];
-  if (typeof raw !== "string" || !raw) return { ok: false, error: "unauthenticated" };
-  const session = await getDb().query.sessions.findFirst({
-    where: eq(sessions.id, hashSessionToken(raw)),
-  });
-  if (!session || session.revokedAt || session.expiresAt.getTime() <= Date.now()) {
-    return { ok: false, error: "unauthenticated" };
-  }
-  const check = await requireVerifiedStudent(getDb(), session.userId);
-  // The specific reason (email_not_verified / account_suspended) is surfaced
-  // so the frontend can prompt for the right next step — never for a stranger's.
-  return check.ok ? { ok: true, user: check.user } : { ok: false, error: check.error };
-}
-
-async function requireStudent(
-  req: import("express").Request,
-  res: import("express").Response,
-) {
-  const result = await sessionStudent(req);
-  if (!result.ok) {
-    const status = result.error === "unauthenticated" ? 401 : 403;
-    res.status(status).json({ error: result.error });
-    return null;
-  }
-  return result.user;
-}
 
 const checkoutBody = z.object({
   courseSlug: z.string().min(1).max(200),

@@ -33,9 +33,13 @@ type Template =
   | "refund_requested"
   | "refund_approved"
   | "refund_rejected"
-  | "refund_completed";
+  | "refund_completed"
+  | "live_registration"
+  | "live_session_reminder";
 
 const EMAIL_TITLES: Record<Template, { en: string; ar: string }> = {
+  live_registration: { en: "Your seat is confirmed", ar: "تم تأكيد مقعدك" },
+  live_session_reminder: { en: "Live session starting soon", ar: "جلسة مباشرة قادمة" },
   verify_email: { en: "Verify your email", ar: "أكّد بريدك الإلكتروني" },
   password_reset: { en: "Reset your password", ar: "إعادة تعيين كلمة المرور" },
   purchase_confirmation: { en: "Order confirmed", ar: "تم تأكيد الطلب" },
@@ -139,19 +143,22 @@ export async function notifyStudentEmail(input: {
   template: Template;
   body: { en: string; ar: string };
   link?: string;
+  /** Student's language — picks the body/title variant (default en). */
+  locale?: "ar" | "en";
 }): Promise<void> {
   const owns = await claim(input.dedupeKey, "email", input.to, input.template);
   if (!owns) return;
   try {
-    const title = EMAIL_TITLES[input.template];
-    const body = input.body.en; // student-facing copy is passed in by caller
+    const locale = input.locale ?? "en";
+    const title = EMAIL_TITLES[input.template][locale];
+    const body = input.body[locale]; // student-facing copy is passed in by caller
     const linkHtml = input.link
       ? `<p><a href="${escapeHtml(input.link)}">${escapeHtml(input.link)}</a></p>`
       : "";
     await sendEmail(
       input.to,
-      title.en,
-      `<div dir="auto"><h2>${escapeHtml(title.en)}</h2><p>${escapeHtml(body)}</p>${linkHtml}<p>— SAQR</p></div>`,
+      title,
+      `<div dir="auto"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p>${linkHtml}<p>— SAQR</p></div>`,
     );
     await mark(input.dedupeKey, "sent");
   } catch (err) {

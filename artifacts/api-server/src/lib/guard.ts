@@ -3,6 +3,7 @@ import { eq, users, type User } from "@workspace/db";
 import { env } from "../config/env";
 import { can, resolveAdminRole, type AdminRole, type Permission } from "./admin";
 import { getSession } from "./sessions";
+import { requireVerifiedStudent } from "./finance";
 import { getDb } from "../db";
 
 export const COOKIE_NAME = "saqr_admin";
@@ -78,4 +79,34 @@ export function csrfGuard(req: Request, res: Response, next: NextFunction) {
     return res.status(403).json({ error: "origin_not_allowed" });
   }
   return next();
+}
+
+// ── student session (M5 auth, shared by checkout + live training) ───────────
+
+export type StudentSessionResult =
+  | { ok: true; user: User }
+  | { ok: false; error: string };
+
+/**
+ * Resolves the student session cookie to a verified student. The specific
+ * failure (email_not_verified / account_suspended) is surfaced so the frontend
+ * can prompt for the right next step — never for a stranger's identity.
+ */
+export async function sessionStudent(req: Request): Promise<StudentSessionResult> {
+  const raw = req.cookies?.[STUDENT_COOKIE_NAME];
+  if (typeof raw !== "string" || !raw) return { ok: false, error: "unauthenticated" };
+  const session = await getSession(raw); // null when revoked/expired/missing
+  if (!session) return { ok: false, error: "unauthenticated" };
+  const check = await requireVerifiedStudent(getDb(), session.userId);
+  return check.ok ? { ok: true, user: check.user } : { ok: false, error: check.error };
+}
+
+/** Route guard: valid student session; sends 401/403 itself on failure. */
+export async function requireStudent(req: Request, res: Response): Promise<User | null> {
+  const result = await sessionStudent(req);
+  if (!result.ok) {
+    res.status(result.error === "unauthenticated" ? 401 : 403).json({ error: result.error });
+    return null;
+  }
+  return result.user;
 }

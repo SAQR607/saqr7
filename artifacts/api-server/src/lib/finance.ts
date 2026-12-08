@@ -1,4 +1,4 @@
-import { and, eq, sql } from "@workspace/db";
+import { and, eq, inArray, sql } from "@workspace/db";
 import {
   couponUsage,
   coupons,
@@ -120,6 +120,42 @@ export interface OrderSnapshot {
   titleAr: string | null;
   titleEn: string | null;
   priceMinor: number;
+  // Live training program (M6): capacity/window drive seat-holding in
+  // createOrder. Regular courses never set these (kind = "course").
+  kind: "course" | "live";
+  capacity: number | null;
+  registrationOpensAt: Date | null;
+  registrationClosesAt: Date | null;
+}
+
+/** Order statuses that still HOLD a seat on a live program. */
+export const OPEN_ORDER_STATUSES = [
+  "awaiting_payment",
+  "processing",
+  "awaiting_manual_verification",
+] as const;
+
+/**
+ * Seats currently taken on a program: confirmed enrollments + OPEN orders
+ * (an order reserves its seat until it expires/fails — otherwise two students
+ * could both pass the capacity check and overbook the last seat).
+ * Must be called with the program row locked (FOR UPDATE) inside a tx.
+ */
+export async function heldSeats(tx: Tx | Db, courseId: string): Promise<number> {
+  const [enr] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(enrollments)
+    .where(and(eq(enrollments.courseId, courseId), eq(enrollments.status, "active")));
+  const [ord] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(orders)
+    .where(and(eq(orders.courseId, courseId), inArray(orders.status, [...OPEN_ORDER_STATUSES])));
+  return (enr?.n ?? 0) + (ord?.n ?? 0);
+}
+
+/** Serializes concurrent seat checks for one program. */
+export async function lockProgram(tx: Tx | Db, courseId: string): Promise<void> {
+  await tx.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId)).for("update");
 }
 
 export async function loadPurchasableCourse(db: Db, slug: string): Promise<OrderSnapshot | null> {
@@ -129,6 +165,10 @@ export async function loadPurchasableCourse(db: Db, slug: string): Promise<Order
       slug: courses.slug,
       status: courses.status,
       priceMinor: courses.priceMinor,
+      kind: courses.kind,
+      capacity: courses.capacity,
+      registrationOpensAt: courses.registrationOpensAt,
+      registrationClosesAt: courses.registrationClosesAt,
     })
     .from(courses)
     .where(eq(courses.slug, slug));
@@ -149,6 +189,10 @@ export async function loadPurchasableCourse(db: Db, slug: string): Promise<Order
     titleAr,
     titleEn,
     priceMinor: row.priceMinor,
+    kind: row.kind,
+    capacity: row.capacity,
+    registrationOpensAt: row.registrationOpensAt,
+    registrationClosesAt: row.registrationClosesAt,
   };
 }
 
@@ -202,6 +246,26 @@ export async function createOrder(
       )
       .orderBy(sql`${orders.createdAt} desc`)
       .limit(1);
+
+    // Live program (M6): lock the program row so concurrent checkouts
+    // serialize, then enforce the registration window and capacity. An OPEN
+    // order of this user already holds its seat (counted in heldSeats), so a
+    // re-quote is allowed even at capacity.
+    if (input.course.kind === "live") {
+      await lockProgram(tx, input.course.courseId);
+      if (input.course.registrationOpensAt && input.course.registrationOpensAt > now) {
+        return { ok: false, error: "registration_not_open" } as const;
+      }
+      if (input.course.registrationClosesAt && input.course.registrationClosesAt <= now) {
+        return { ok: false, error: "registration_closed" } as const;
+      }
+      if (input.course.capacity !== null) {
+        const held = await heldSeats(tx, input.course.courseId);
+        if (held >= input.course.capacity && !open) {
+          return { ok: false, error: "program_full" } as const;
+        }
+      }
+    }
 
     const subtotal = input.course.priceMinor;
     let discountMinor = 0;

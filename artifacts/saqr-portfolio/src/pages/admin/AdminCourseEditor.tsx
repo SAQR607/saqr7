@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import AdminShell, { useAdminShell } from "./AdminShell";
 import { adminApi } from "./adminAuth";
+import AdminLiveSettings from "./AdminLiveSettings";
 import LessonVideoUpload from "./LessonVideoUpload";
 
 // ── API shapes (mirror routes/admin-courses.ts) ──────────────────────────────
@@ -76,11 +77,25 @@ interface CourseDetail {
   id: string;
   slug: string;
   status: "draft" | "published" | "archived";
+  kind: "course" | "live";
   priceMinor: number;
   currency: string;
   thumbnailKey: string | null;
+  capacity: number | null;
+  registrationOpensAt: string | null;
+  registrationClosesAt: string | null;
   translations: Array<{ locale: "ar" | "en"; title: string; description: string }>;
   sections: Section[];
+  liveSessions: Array<{
+    id: string;
+    title: string;
+    description: string;
+    startsAt: string;
+    endsAt: string;
+    meetUrl: string | null;
+    recordingUrl: string | null;
+    position: number;
+  }>;
 }
 
 // ── Small building blocks ────────────────────────────────────────────────────
@@ -577,6 +592,11 @@ export default function AdminCourseEditor() {
               <span className="text-xs text-muted-foreground">{c.thumbnailHint}</span>
             </Field>
           </div>
+
+          {/* Live program settings (M6): capacity, window, schedule, seats */}
+          {course.kind === "live" && (
+            <AdminLiveSettings course={course} onChanged={reload} />
+          )}
 
           {/* Sections */}
           <div className="flex items-center justify-between mb-3">

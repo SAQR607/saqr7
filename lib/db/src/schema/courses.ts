@@ -32,6 +32,15 @@ export const courseStatusEnum = pgEnum("course_status", [
   "archived",
 ]);
 
+/**
+ * A live training program IS a course row (kind = "live"): it reuses the whole
+ * M5 money pipeline unchanged — price, coupons, orders, payments, refunds and
+ * enrollment (= a confirmed seat) all keep working. "live" rows simply carry
+ * capacity + registration window columns and have live_sessions instead of
+ * lessons; every public catalog query filters kind = "course".
+ */
+export const courseKindEnum = pgEnum("course_kind", ["course", "live"]);
+
 export const courseLocaleEnum = pgEnum("course_locale", ["ar", "en"]);
 
 export const lessonTypeEnum = pgEnum("lesson_type", [
@@ -65,6 +74,16 @@ export const courses = pgTable(
     currency: varchar("currency", { length: 3 }).notNull().default("EGP"),
     // Thumbnail asset: an https:// URL today; an R2 object key once M4 lands.
     thumbnailKey: text("thumbnail_key"),
+    // ── live training (M6; meaningful only when kind = 'live') ──────────────
+    kind: courseKindEnum("kind").notNull().default("course"),
+    // Maximum confirmed seats; NULL = unlimited. Seat accounting = active
+    // enrollments + OPEN orders (an order holds its seat until it expires).
+    capacity: integer("capacity"),
+    // Registration window; NULL on either side = unbounded. Seat closure is
+    // COMPUTED on every read (active enrollments + open orders vs capacity) —
+    // never a stored flag that could go stale when a seat frees up.
+    registrationOpensAt: timestamp("registration_opens_at", { withTimezone: true }),
+    registrationClosesAt: timestamp("registration_closes_at", { withTimezone: true }),
     createdBy: uuid("created_by").references(() => users.id, {
       onDelete: "set null",
     }),
@@ -95,6 +114,41 @@ export const courseTranslations = pgTable(
       t.courseId,
       t.locale,
     ),
+  ],
+);
+
+/**
+ * One live session inside a training program (M6).
+ *
+ * `meetUrl` is admin-provided (Google Meet link pasted by the owner — no
+ * Google API credentials exist yet) and `recordingUrl` points at the session
+ * recording. BOTH are returned only to actively enrolled students: a seat is
+ * the access grant for live content.
+ */
+export const liveSessions = pgTable(
+  "live_sessions",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 200 }).notNull(),
+    description: text("description").notNull().default(""),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    meetUrl: text("meet_url"),
+    recordingUrl: text("recording_url"),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("live_sessions_course_starts_idx").on(t.courseId, t.startsAt),
+    index("live_sessions_starts_idx").on(t.startsAt),
   ],
 );
 
@@ -238,6 +292,7 @@ export const assignments = pgTable(
 
 export type Course = typeof courses.$inferSelect;
 export type CourseTranslation = typeof courseTranslations.$inferSelect;
+export type LiveSession = typeof liveSessions.$inferSelect;
 export type CourseSection = typeof courseSections.$inferSelect;
 export type Lesson = typeof lessons.$inferSelect;
 export type LessonAttachment = typeof lessonAttachments.$inferSelect;
@@ -250,6 +305,14 @@ export type Assignment = typeof assignments.$inferSelect;
 export const coursesRelations = relations(courses, ({ many }) => ({
   translations: many(courseTranslations),
   sections: many(courseSections),
+  liveSessions: many(liveSessions),
+}));
+
+export const liveSessionsRelations = relations(liveSessions, ({ one }) => ({
+  course: one(courses, {
+    fields: [liveSessions.courseId],
+    references: [courses.id],
+  }),
 }));
 
 export const courseTranslationsRelations = relations(

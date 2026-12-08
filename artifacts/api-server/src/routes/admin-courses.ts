@@ -6,13 +6,17 @@ import {
   courseSections,
   courseTranslations,
   courses,
+  enrollments,
   lessonAttachments,
   lessons,
+  liveSessions,
   quizOptions,
   quizQuestions,
   quizzes,
+  users,
 } from "@workspace/db";
 import { csrfGuard, requirePermission } from "../lib/guard";
+import { heldSeats, revokeEnrollment } from "../lib/finance";
 import { getDb } from "../db";
 
 /**
@@ -51,6 +55,12 @@ const slugSchema = z
 // Minor units cap: 100_000.00 EGP — guards fat-finger prices.
 const priceSchema = z.number().int().min(0).max(10_000_000);
 
+// ── live training (M6) ──────────────────────────────────────────────────────
+
+const liveKind = z.enum(["course", "live"]).default("course");
+const capacitySchema = z.number().int().min(1).max(10_000).nullish();
+const dateSchema = z.coerce.date();
+
 const createBody = z.object({
   slug: slugSchema,
   priceMinor: priceSchema.default(0),
@@ -63,18 +73,61 @@ const createBody = z.object({
     .refine((v) => v === "" || v.startsWith("https://"), "must be https://")
     .nullish(),
   translations: z.object({ ar: localeSchema, en: localeSchema }),
+  // kind is settable only at creation — a program never silently becomes a
+  // course (or vice versa) after it has content or registrants.
+  kind: liveKind,
+  capacity: capacitySchema,
+  registrationOpensAt: dateSchema.nullish(),
+  registrationClosesAt: dateSchema.nullish(),
 });
 
-const patchBody = z.object({
-  priceMinor: priceSchema.optional(),
-  thumbnailKey: createBody.shape.thumbnailKey.optional(),
-  translations: z
-    .object({
-      ar: localeSchema.partial().optional(),
-      en: localeSchema.partial().optional(),
-    })
-    .optional(),
+const patchBody = z
+  .object({
+    priceMinor: priceSchema.optional(),
+    thumbnailKey: createBody.shape.thumbnailKey.optional(),
+    capacity: capacitySchema,
+    registrationOpensAt: dateSchema.nullish(),
+    registrationClosesAt: dateSchema.nullish(),
+    translations: z
+      .object({
+        ar: localeSchema.partial().optional(),
+        en: localeSchema.partial().optional(),
+      })
+      .optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.registrationOpensAt && v.registrationClosesAt && v.registrationOpensAt >= v.registrationClosesAt) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["registrationClosesAt"],
+        message: "registrationClosesAt must be after registrationOpensAt",
+      });
+    }
+  });
+
+const sessionFields = z.object({
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(10_000).default(""),
+  startsAt: dateSchema,
+  endsAt: dateSchema,
+  // Admin-provided Google Meet / recording links (no Google API creds yet).
+  meetUrl: createBody.shape.thumbnailKey.optional(),
+  recordingUrl: createBody.shape.thumbnailKey.optional(),
+  position: z.number().int().min(0).max(1000).optional(),
 });
+
+const sessionBody = sessionFields.superRefine((v, ctx) => {
+  if (v.endsAt <= v.startsAt) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["endsAt"],
+      message: "endsAt must be after startsAt",
+    });
+  }
+});
+
+/** Partial patch — date order is re-checked against the stored row in the handler. */
+const sessionPatch = sessionFields.partial();
 
 const sectionBody = z.object({ title: z.string().trim().min(1).max(200) });
 
@@ -165,6 +218,7 @@ async function loadCourseDetail(id: string) {
     where: eq(courses.id, id),
     with: {
       translations: true,
+      liveSessions: { orderBy: [asc(liveSessions.startsAt)] },
       sections: {
         orderBy: [asc(courseSections.position)],
         with: {
@@ -193,7 +247,9 @@ async function loadCourseDetail(id: string) {
 
 /**
  * Returns the list of reasons a course may NOT be published (empty = ok).
- * Minimum metadata: AR + EN title, ≥1 section, ≥1 lesson overall.
+ * Regular courses: AR + EN title, ≥1 section, ≥1 lesson.
+ * Live programs (M6): AR + EN title, ≥1 scheduled session — an empty program
+ * with no sessions must never go live.
  */
 async function publishBlockers(courseId: string): Promise<string[]> {
   const detail = await loadCourseDetail(courseId);
@@ -202,6 +258,10 @@ async function publishBlockers(courseId: string): Promise<string[]> {
   for (const locale of ["ar", "en"] as const) {
     const t = detail.translations.find((x) => x.locale === locale);
     if (!t?.title.trim()) blockers.push(`missing_title_${locale}`);
+  }
+  if (detail.kind === "live") {
+    if (detail.liveSessions.length === 0) blockers.push("no_sessions");
+    return blockers;
   }
   const lessonCount = detail.sections.reduce((n, s) => n + s.lessons.length, 0);
   if (detail.sections.length === 0) blockers.push("no_sections");
@@ -281,7 +341,8 @@ router.post("/", requirePermission("courses:write"), async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({ error: "invalid_request", issues: issues(parsed.error) });
   }
-  const { slug, priceMinor, thumbnailKey, translations } = parsed.data;
+  const { slug, priceMinor, thumbnailKey, translations, kind, capacity, registrationOpensAt, registrationClosesAt } =
+    parsed.data;
   const db = getDb();
 
   try {
@@ -292,6 +353,10 @@ router.post("/", requirePermission("courses:write"), async (req, res) => {
           slug,
           priceMinor,
           thumbnailKey: thumbnailKey || null,
+          kind,
+          capacity: capacity ?? null,
+          registrationOpensAt: registrationOpensAt ?? null,
+          registrationClosesAt: registrationClosesAt ?? null,
           createdBy: res.locals.admin.user.id,
         })
         .returning();
@@ -331,12 +396,17 @@ router.patch("/:id", requirePermission("courses:write"), async (req, res) => {
   const existing = await findCourse(id.data);
   if (!existing) return res.status(404).json({ error: "not_found" });
 
-  const { priceMinor, thumbnailKey, translations } = parsed.data;
+  const { priceMinor, thumbnailKey, translations, capacity, registrationOpensAt, registrationClosesAt } =
+    parsed.data;
   // Slug is immutable here, so no unique-conflict handling is needed.
   await db.transaction(async (tx) => {
     const sets: Record<string, unknown> = { updatedAt: new Date() };
     if (priceMinor !== undefined) sets.priceMinor = priceMinor;
     if (thumbnailKey !== undefined) sets.thumbnailKey = thumbnailKey || null;
+    // Live-program settings (null clears a value — capacity null = unlimited).
+    if (capacity !== undefined) sets.capacity = capacity ?? null;
+    if (registrationOpensAt !== undefined) sets.registrationOpensAt = registrationOpensAt ?? null;
+    if (registrationClosesAt !== undefined) sets.registrationClosesAt = registrationClosesAt ?? null;
     await tx.update(courses).set(sets).where(eq(courses.id, id.data));
 
     for (const locale of ["ar", "en"] as const) {
@@ -878,6 +948,166 @@ router.delete(
       .returning({ id: assignments.id });
     if (deleted.length === 0) return res.status(404).json({ error: "not_found" });
     return res.status(204).end();
+  },
+);
+
+// ── live training sessions + registrations (M6) ─────────────────────────────
+
+/** Resolves a course only if it is a live program (404 otherwise). */
+async function findLiveCourse(id: string) {
+  const row = await findCourse(id);
+  return row && row.kind === "live" ? row : null;
+}
+
+async function findSessionInCourse(courseId: string, sessionId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(liveSessions)
+    .where(and(eq(liveSessions.id, sessionId), eq(liveSessions.courseId, courseId)))
+    .limit(1);
+  return row ?? null;
+}
+
+/** POST /api/admin/courses/:id/sessions — add a session to a live program. */
+router.post("/:id/sessions", requirePermission("courses:write"), async (req, res) => {
+  const id = uuid.safeParse(req.params.id);
+  if (!id.success) return res.status(404).json({ error: "not_found" });
+  const course = await findLiveCourse(id.data);
+  if (!course) return res.status(404).json({ error: "not_found" });
+
+  const parsed = sessionBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_request", issues: issues(parsed.error) });
+
+  const [{ n }] = await getDb()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(liveSessions)
+    .where(eq(liveSessions.courseId, course.id));
+
+  const [session] = await getDb()
+    .insert(liveSessions)
+    .values({
+      courseId: course.id,
+      title: parsed.data.title,
+      description: parsed.data.description,
+      startsAt: parsed.data.startsAt,
+      endsAt: parsed.data.endsAt,
+      meetUrl: parsed.data.meetUrl || null,
+      recordingUrl: parsed.data.recordingUrl || null,
+      position: parsed.data.position ?? n ?? 0,
+    })
+    .returning();
+  return res.status(201).json({ session });
+});
+
+/** PATCH /api/admin/courses/:id/sessions/:sessionId — edit a session. */
+router.patch("/:id/sessions/:sessionId", requirePermission("courses:write"), async (req, res) => {
+  const id = uuid.safeParse(req.params.id);
+  const sid = uuid.safeParse(req.params.sessionId);
+  if (!id.success || !sid.success) return res.status(404).json({ error: "not_found" });
+  const course = await findLiveCourse(id.data);
+  if (!course) return res.status(404).json({ error: "not_found" });
+  const existing = await findSessionInCourse(course.id, sid.data);
+  if (!existing) return res.status(404).json({ error: "not_found" });
+
+  const parsed = sessionPatch.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_request", issues: issues(parsed.error) });
+
+  // Validate the MERGED result: a partial patch must not flip the time order
+  // relative to the stored row.
+  const startsAt = parsed.data.startsAt ?? existing.startsAt;
+  const endsAt = parsed.data.endsAt ?? existing.endsAt;
+  if (endsAt <= startsAt) return badRequest(res, "ends_before_start");
+
+  const sets: Record<string, unknown> = { updatedAt: new Date() };
+  if (parsed.data.title !== undefined) sets.title = parsed.data.title;
+  if (parsed.data.description !== undefined) sets.description = parsed.data.description;
+  if (parsed.data.startsAt !== undefined) sets.startsAt = parsed.data.startsAt;
+  if (parsed.data.endsAt !== undefined) sets.endsAt = parsed.data.endsAt;
+  if (parsed.data.meetUrl !== undefined) sets.meetUrl = parsed.data.meetUrl || null;
+  if (parsed.data.recordingUrl !== undefined) sets.recordingUrl = parsed.data.recordingUrl || null;
+  if (parsed.data.position !== undefined) sets.position = parsed.data.position;
+
+  const [session] = await getDb()
+    .update(liveSessions)
+    .set(sets)
+    .where(eq(liveSessions.id, existing.id))
+    .returning();
+  return res.json({ session });
+});
+
+/** DELETE /api/admin/courses/:id/sessions/:sessionId */
+router.delete("/:id/sessions/:sessionId", requirePermission("courses:write"), async (req, res) => {
+  const id = uuid.safeParse(req.params.id);
+  const sid = uuid.safeParse(req.params.sessionId);
+  if (!id.success || !sid.success) return res.status(404).json({ error: "not_found" });
+  const course = await findLiveCourse(id.data);
+  if (!course) return res.status(404).json({ error: "not_found" });
+
+  const deleted = await getDb()
+    .delete(liveSessions)
+    .where(and(eq(liveSessions.id, sid.data), eq(liveSessions.courseId, course.id)))
+    .returning({ id: liveSessions.id });
+  if (deleted.length === 0) return res.status(404).json({ error: "not_found" });
+  return res.status(204).end();
+});
+
+/** GET /api/admin/courses/:id/registrations — confirmed seats + held count. */
+router.get("/:id/registrations", requirePermission("courses:read"), async (req, res) => {
+  const id = uuid.safeParse(req.params.id);
+  if (!id.success) return res.status(404).json({ error: "not_found" });
+  const course = await findLiveCourse(id.data);
+  if (!course) return res.status(404).json({ error: "not_found" });
+
+  const rows = await getDb()
+    .select({
+      enrollmentId: enrollments.id,
+      registeredAt: enrollments.enrolledAt,
+      status: enrollments.status,
+      userId: users.id,
+      email: users.email,
+      fullName: users.fullName,
+    })
+    .from(enrollments)
+    .innerJoin(users, eq(enrollments.userId, users.id))
+    .where(eq(enrollments.courseId, course.id))
+    .orderBy(asc(enrollments.enrolledAt));
+
+  return res.json({
+    capacity: course.capacity,
+    held: await heldSeats(getDb(), course.id),
+    registrations: rows,
+  });
+});
+
+/**
+ * POST /api/admin/courses/:id/registrations/:enrollmentId/revoke — free a
+ * seat (no-show handling). Owner-only (finance:write): this revokes a
+ * purchase, so it sits with the money permissions, not content editing.
+ */
+router.post(
+  "/:id/registrations/:enrollmentId/revoke",
+  requirePermission("finance:write"),
+  async (req, res) => {
+    const id = uuid.safeParse(req.params.id);
+    const eid = uuid.safeParse(req.params.enrollmentId);
+    if (!id.success || !eid.success) return res.status(404).json({ error: "not_found" });
+    const course = await findLiveCourse(id.data);
+    if (!course) return res.status(404).json({ error: "not_found" });
+
+    const [row] = await getDb()
+      .select({ userId: enrollments.userId, status: enrollments.status })
+      .from(enrollments)
+      .where(and(eq(enrollments.id, eid.data), eq(enrollments.courseId, course.id)))
+      .limit(1);
+    if (!row || row.status !== "active") return res.status(404).json({ error: "not_found" });
+
+    await revokeEnrollment(getDb(), {
+      userId: row.userId,
+      courseId: course.id,
+      reason: "admin_revoked",
+      status: "revoked",
+    });
+    return res.json({ ok: true, held: await heldSeats(getDb(), course.id) });
   },
 );
 

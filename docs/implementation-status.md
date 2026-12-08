@@ -4,7 +4,7 @@ Last updated: 2026-12-07
 
 ## Current milestone
 
-**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6** next (live courses & training). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS and M2/M4 live validation remain blocked on owner-provisioned credentials.
+**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (backend + frontend, 132/132 tests, build green). **Milestone 7** next (consultations). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
 
 ## Completed
 
@@ -187,6 +187,24 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 **Evidence level: locally implemented + locally tested.** NOT sandbox-tested (no XPay credentials), NOT merchant-approved, NOT live-tested. No production payment readiness is claimed.
 
+### Milestone 6 — Live Training (2026-12-07)
+
+**Core design:** a live program IS a `courses` row with `kind='live'` (new enum + `capacity`, `registrationOpensAt`, `registrationClosesAt` in migration `0005_live_training`), so it rides the entire M5 money pipeline unchanged — price, coupons, checkout, webhook, manual approval, refunds; a confirmed enrollment IS the seat. Regular catalogs (`/api/courses`) filter `kind='course'`, the new `/api/live` catalog filters `kind='live'`; cross-detail lookups 404 honestly.
+
+**Seats:** capacity counts active enrollments + OPEN orders (`awaiting_payment`/`processing`/`awaiting_manual_verification` — a checkout holds its seat until expiry). Seat state (registered/held/full/open) is COMPUTED on every read — no stored flag that could go stale; mutations serialize through a `FOR UPDATE` lock on the program row. Registration windows enforced server-side on both the free path and checkout creation.
+
+**Free vs paid:** free programs confirm a seat directly (transactional insert + audit, idempotent `already_registered`); paid programs return `payment_required` from the register endpoint and go through `/api/checkout/session` — payment turns the held seat into a confirmed enrollment.
+
+**Scheduling + Google Meet:** separate `live_sessions` table (title/description/startsAt/endsAt/position), admin-managed per program (CRUD under `courses:write`). Meet and recording URLs are admin-provided (no Google API credentials exist yet — noted as a manual step until they do) and are returned ONLY to actively enrolled students; everyone else gets `null`. Publishing a live program requires AR + EN titles and ≥1 session.
+
+**Notifications:** registration confirmation email (dedupe `live-registration:<enrollmentId>`) + owner Telegram notice with remaining seats; 30-minute session reminder emails with dedupe `live-reminder:<session>:<student>` dispatched by an in-process 60 s timer (`shortcut:` comment: dedicated scheduler only if ever multi-node — dedupe already makes that safe). Emails fall back to `en` (users table has no locale column).
+
+**Frontend:** real `/live-training` list (seats, price, next session, full/closed badges), `/live-training/:slug` detail (schedule, register/buy CTA with full/closed/window states, Meet + recording buttons only when enrolled), dashboard live-registrations section, Mini App course editor gains live settings (capacity/window), session manager and confirmed-seat list with owner-only two-tap revocation, course create form gains a Course/Live type selector, AR/EN strings throughout.
+
+**Tests: 132/132 passing** (9 new in `src/routes/m6.test.ts`: catalog separation + honest 404s, free registration idempotency + `/mine`, capacity auto-closure, window gating on free AND paid paths, Meet/recording visibility, OPEN order holding the last seat → webhook payment confirming it, admin program create/publish-with-blocker/sessions CRUD, owner-only seat revocation freeing the seat, reminder dedupe). Typecheck, production build and secret scan (309 files) green. Also fixed a pre-existing flaky tampered-hash test in `passwords.test.ts`.
+
+**Evidence level: locally implemented + locally tested.** NOT sandbox-tested, NOT live-tested. Google Meet/Calendar remain manual (admin-pasted links) until credentials are provided.
+
 
 
 - [x] M0: secret removed, scanning + env validation, typecheck + build, committed
@@ -196,6 +214,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - [x] M3: course schema + migration, admin CRUD API, publish lifecycle, public read API (published only), Mini App course management UI, 60 tests
 - [x] M4: R2 direct uploads + multipart, FFmpeg/HLS worker (single-job), playback tokens, public course pages, admin upload UI, 93 tests
 - [x] M5: playback session↔token binding (Section 3), student auth, financial schema + migration, checkout/coupons/manual/refunds, XPay adapter + webhook security, owner-only finance console, 123 tests
+- [x] M6: live programs (kind=live), computed seat capacity + registration windows, free + paid registration through the M5 pipeline, session schedule CRUD, enrollment-gated Meet/recording links, reminders, Mini App live settings + seat revocation, 132 tests
 - [ ] M5: XPay sandbox test + merchant approval — **blocked on owner** (sandbox keys, then merchant onboarding; wallet settlement must be confirmed before any live payment)
 - [ ] M5: Resend live delivery — **blocked on owner** (API key + verified `saqr7.tech` sending domain)
 - [ ] M5: R2 payment proofs live — **blocked on owner** (same R2 token as M4, see `docs/cloudflare-r2-setup.md`)
@@ -205,7 +224,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 ## Next milestone
 
-**Milestone 6** — live courses & training (registration, capacity limits, automatic seat closure, payment requirements, Google Meet links, scheduling, notifications, recording access). Google Meet/Calendar credentials are requested only when that integration is reached.
+**Milestone 7** — consultations (consultation types, availability, booking, configurable duration/deposits, remaining balances, cancellation rules, notifications, Google Calendar; schedule management via Telegram). Google Calendar credentials are requested only when that integration is reached.
 
 ## Technical blockers
 
@@ -225,4 +244,4 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 ## Next concrete action
 
-Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M6.
+Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M7.

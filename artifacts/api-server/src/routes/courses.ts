@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { asc, eq, inArray } from "@workspace/db";
+import { and, asc, eq, inArray } from "@workspace/db";
 import { courseSections, courses, courseTranslations, lessons } from "@workspace/db";
 import { getDb } from "../db";
 
@@ -15,7 +15,7 @@ const router = Router();
 /** GET /api/courses — published catalog with AR/EN titles. */
 router.get("/", async (_req, res) => {
   const rows = await getDb().query.courses.findMany({
-    where: eq(courses.status, "published"),
+    where: and(eq(courses.status, "published"), eq(courses.kind, "course")),
     orderBy: [asc(courses.publishedAt)],
     with: { translations: true },
   });
@@ -38,7 +38,8 @@ router.get("/", async (_req, res) => {
 router.get("/:slug", async (req, res) => {
   const slug = String(req.params.slug ?? "");
   const course = await getDb().query.courses.findFirst({
-    where: eq(courses.slug, slug),
+    // Live programs are NOT courses: they live under /api/live (M6).
+    where: and(eq(courses.slug, slug), eq(courses.kind, "course")),
   });
   // Same 404 for "missing" and "not published" — no existence leak.
   if (!course || course.status !== "published") {

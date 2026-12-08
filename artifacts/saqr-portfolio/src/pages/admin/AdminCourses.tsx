@@ -48,6 +48,7 @@ export default function AdminCourses() {
 
   // Create form
   const [creating, setCreating] = useState(false);
+  const [kind, setKind] = useState<"course" | "live">("course");
   const [slug, setSlug] = useState("");
   const [priceEgp, setPriceEgp] = useState("0");
   const [titleAr, setTitleAr] = useState("");
@@ -92,6 +93,7 @@ export default function AdminCourses() {
           method: "POST",
           body: {
             slug: slug.trim(),
+            kind,
             priceMinor: Math.round(egp * 100), // EGP → piastres
             thumbnailKey: thumb.trim() || null,
             translations: {
@@ -144,6 +146,27 @@ export default function AdminCourses() {
           className="glass-card p-5 mb-6 grid gap-4 grid-cols-1 sm:grid-cols-2"
         >
           <h2 className="font-semibold sm:col-span-2">{c.createTitle}</h2>
+          <div className="sm:col-span-2 flex flex-col gap-1.5">
+            <span className="text-sm">{c.typeLabel}</span>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={kind === "course" ? "default" : "outline"}
+                onClick={() => setKind("course")}
+              >
+                {c.typeCourse}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={kind === "live" ? "default" : "outline"}
+                onClick={() => setKind("live")}
+              >
+                {c.typeLive}
+              </Button>
+            </div>
+          </div>
           <label className="flex flex-col gap-1.5 text-sm">
             {c.slug}
             <Input

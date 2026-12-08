@@ -16,9 +16,11 @@ test("rejects a wrong password", async () => {
 test("rejects a tampered hash", async () => {
   const stored = await hashPassword("secret");
   const parts = stored.split("$");
-  // Flip the last character of the key.
+  // Flip the FIRST character of the key (decide from the first char too —
+  // deciding from the last one left the key unchanged whenever it already
+  // started with "A", making this assertion flaky).
   const key = parts[5];
-  parts[5] = (key.at(-1) === "A" ? "B" : "A") + key.slice(1);
+  parts[5] = (key.at(0) === "A" ? "B" : "A") + key.slice(1);
   assert.equal(await verifyPassword("secret", parts.join("$")), false);
 });
 

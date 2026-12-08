@@ -5,6 +5,7 @@ import adminCoursesRouter from "./admin-courses";
 import adminUploadsRouter from "./admin-uploads";
 import adminFinanceRouter from "./admin-finance";
 import coursesRouter from "./courses";
+import liveRouter from "./live";
 import playbackRouter from "./playback";
 import authRouter from "./auth";
 import checkoutRouter from "./checkout";
@@ -21,6 +22,8 @@ router.use("/checkout", checkoutRouter);
 router.use("/webhooks/xpay", webhookRouter);
 // Public read API — published courses only (see routes/courses.ts).
 router.use("/courses", coursesRouter);
+// Live training (M6): programs, seats, free registration, session access.
+router.use("/live", liveRouter);
 // Short-lived playback tokens + token-protected HLS assets (M4).
 router.use("/playback", playbackRouter);
 // Course management needs its own mount before the generic /admin auth router.

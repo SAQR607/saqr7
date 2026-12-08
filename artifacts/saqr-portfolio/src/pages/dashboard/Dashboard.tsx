@@ -19,15 +19,26 @@ type Order = {
   createdAt: string;
 };
 
+type LiveRegistration = {
+  enrollmentId: string;
+  slug: string;
+  translations: Record<string, { title?: string } | undefined>;
+  registeredAt: string;
+  seats: { capacity: number | null; held: number };
+  nextSession: { title: string; startsAt: string } | null;
+};
+
 /**
  * Student dashboard. M5 scope: sign-in state + own orders (authoritative
- * server state). Progress, invoices and tickets arrive with M8.
+ * server state). M6 adds live registrations. Progress, invoices and tickets
+ * arrive with M8.
  */
 export default function Dashboard() {
   const { t, lang } = useLanguage();
   const [, navigate] = useLocation();
 
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [registrations, setRegistrations] = useState<LiveRegistration[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -38,6 +49,9 @@ export default function Dashboard() {
           navigate("/login?next=/dashboard");
         } else setError(t.auth.errorGeneric);
       });
+    api<{ registrations: LiveRegistration[] }>("/api/live/mine")
+      .then((d) => setRegistrations(d.registrations))
+      .catch(() => undefined); // secondary list — never blocks the dashboard
   }, [navigate, t]);
 
   const logout = async () => {
@@ -71,6 +85,51 @@ export default function Dashboard() {
           <div className="flex justify-center py-16" aria-live="polite">
             <Loader2 className="size-8 animate-spin text-primary" />
           </div>
+        )}
+
+        {/* Live training seats (M6) */}
+        {registrations.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">
+                {lang === "ar" ? "تدريب مباشر" : "Live training"}
+              </h2>
+              <Link href="/live-training" className="text-sm text-primary hover:underline">
+                {lang === "ar" ? "كل البرامج" : "All programs"}
+              </Link>
+            </div>
+            {registrations.map((r) => (
+              <Card key={r.enrollmentId}>
+                <CardContent className="pt-6 flex flex-wrap items-center gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm truncate">
+                      {r.translations[lang]?.title ?? r.translations.en?.title ?? r.slug}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(r.registeredAt).toLocaleDateString()}
+                      {r.nextSession
+                        ? ` · ${lang === "ar" ? "التالي" : "Next"}: ${r.nextSession.title} — ${new Date(
+                            r.nextSession.startsAt,
+                          ).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}`
+                        : ""}
+                    </p>
+                  </div>
+                  <Badge variant="outline" className="ms-auto">
+                    {r.seats.capacity === null
+                      ? lang === "ar"
+                        ? "مسجّل"
+                        : "Registered"
+                      : `${r.seats.held}/${r.seats.capacity}`}
+                  </Badge>
+                  <Link href={`/live-training/${r.slug}`}>
+                    <Button size="sm" variant="outline">
+                      {lang === "ar" ? "فتح" : "Open"}
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
+          </section>
         )}
 
         {orders?.length === 0 && (
