@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 ## Current milestone
 
-**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (132/132 tests, build green, commit `f2b5df9`). **Milestone 7 — consultations** implemented locally (147/147 tests, commit `beb8288`). **Milestone 8 — student dashboard** implemented locally (159/159 tests, build green). **Milestone 9** next (website content). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
+**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (132/132 tests, build green, commit `f2b5df9`). **Milestone 7 — consultations** implemented locally (147/147 tests, commit `beb8288`). **Milestone 8 — student dashboard** implemented locally (159/159 tests, commit `3accfe7`). **Milestone 9 — website content** implemented locally (165/165 tests, build green). All planned development milestones (M0–M9) are now implemented locally; the next phase is integration + staging deployment. XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
 
 ## Completed
 
@@ -250,6 +250,24 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 **Evidence level: locally implemented + locally tested.** NOT sandbox-tested, NOT live-tested. Email/Telegram notification rows are written but actual delivery still needs Resend/Telegram credentials; the video player has never streamed a real R2 asset (needs the M4 bucket).
 
+### Milestone 9 — Website Content (2026-12-08)
+
+**Core design:** migration `0008_content` adds `posts`, `announcements`, `testimonials` and `projects` — all with bilingual `ar`/`en` columns and a `draft → published` status. The ONLY write path is the Telegram CMS (`/blog`, `/project`, `/testim`, `/announce` commands, reachable solely by authorized admins through the existing M2 command handler); the site reads published rows only, and a draft is indistinguishable from a missing page (same 404).
+
+**Telegram CMS commands:**
+- `/blog list|new <slug>|title|excerpt|body <slug> ar|en <text>|pub|unpub <slug>` — publishing requires BOTH an Arabic and an English title and body, so a half-translated article can never go live. Slug format validated, duplicates refused.
+- `/project list|new <slug>|title|desc <slug> ar|en <text>|url <slug> <url>|tech <slug> <a,b,c>|pub|unpub <slug>` — same bilingual gate for publishing; URL must be http(s) or `-` to clear.
+- `/testim list|add <name> | <role> | <en quote> | <ar quote>|pub|unpub <id>` — testimonials are added as drafts and published only after owner review; at least one quote language is required. This REPLACED the previous hardcoded testimonials (fictional people) with real quotes the owner supplies.
+- `/announce <ar> // <en>` — exactly one active banner at a time (older ones deactivated in the same command); `/announce off` clears it.
+
+**Public API** (`routes/content.ts`, published-only): `GET /api/blog` (list, no bodies), `GET /api/blog/:slug` (detail), `GET /api/announcements` (active banner or null), `GET /api/testimonials`, `GET /api/projects`. `POST /api/contact` was ported from the Vercel serverless function into Express (`routes/contact.ts`): Zod-validated, 5/min per IP rate limit, CSRF origin check, message forwarded to the owner's Telegram chat — answers honest 503 `service_not_configured` when the chat id/token are absent (never fake success).
+
+**Frontend:** `ComingSoon` component deleted — no agreed feature is a placeholder anymore. Real pages: `/blog` + `/blog/:slug` (list/detail), `/projects` (cards with tech badges + external links), Testimonials section now loads real CMS rows (honest empty state while none exist), Privacy/Terms/Refunds policies written in AR+EN describing what the platform actually enforces (14-day refund window, XPay vs manual-transfer refund paths, lifetime access, cancellation windows) via a shared `LegalPage` layout, footer legal links, homepage announcement banner (dismissible per announcement id). Services page keeps its existing real copy (static, owner-authored — no CMS needed).
+
+**Tests: 165/165 passing** (6 new in `src/routes/m9.test.ts`: blog draft-invisibility → CMS create/edit/bilingual publish/unpublish cycle with detail 404s, announcement single-active-banner + off, testimonial draft→publish review flow, project bilingual gate + URL validation + tech tags, contact validation/rate-limit/CSRF/honest-503, and a final assertion that all writes landed as real rows with honest statuses). Typecheck, production build and secret scan green.
+
+**Evidence level: locally implemented + locally tested.** NOT sandbox-tested, NOT live-tested. Contact-form delivery needs real Telegram credentials; no CMS command has been run against a real bot chat yet (staging).
+
 
 
 - [x] M0: secret removed, scanning + env validation, typecheck + build, committed
@@ -262,6 +280,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - [x] M6: live programs (kind=live), computed seat capacity + registration windows, free + paid registration through the M5 pipeline, session schedule CRUD, enrollment-gated Meet/recording links, reminders, Mini App live settings + seat revocation, 132 tests
 - [x] M7: consultation types/slots/bookings (migration 0006), booking orders through the M5 pipeline (deposit + balance), computed slot occupancy with row locks, cancellation windows, owner-only lifecycle, Telegram schedule commands, 147 tests
 - [x] M8: lesson progress + support schema (migration 0007), dashboard API (courses/progress/learn/invoices/files), account name + password with session revocation, support inbox with owner/supervisor replies, lesson player over M4 playback tokens (hls.js), 159 tests
+- [x] M9: content schema (migration 0008), Telegram CMS (/blog /project /testim /announce with bilingual publish gates), public content API, contact endpoint in Express, real blog/projects/testimonials/legal pages + announcement banner, ComingSoon removed, 165 tests
 - [ ] M5: XPay sandbox test + merchant approval — **blocked on owner** (sandbox keys, then merchant onboarding; wallet settlement must be confirmed before any live payment)
 - [ ] M5: Resend live delivery — **blocked on owner** (API key + verified `saqr7.tech` sending domain)
 - [ ] M5: R2 payment proofs live — **blocked on owner** (same R2 token as M4, see `docs/cloudflare-r2-setup.md`)
@@ -271,7 +290,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 ## Next milestone
 
-**Milestone 9** — website content: blog/articles managed through Telegram, technical services, testimonials, projects, contact form, announcements and policies. No agreed feature stays a `ComingSoon` placeholder.
+**Integration & staging deployment** — all planned milestones (M0–M9) are implemented locally. Next: provision staging (Hostinger KVM 2, PostgreSQL, R2, HTTPS), run migrations, verify over HTTPS, connect external services as credentials arrive (XPay sandbox → Resend → R2 → Google), then deliver the final report. Production `www.saqr7.tech` stays untouched until explicit approval.
 
 ## Technical blockers
 
@@ -290,8 +309,9 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - Milestone 5: authentication, payments & enrollment — playback session binding, student auth, financial schema, checkout/XPay/webhook, owner-only finance console, 123 tests
 - `f2b5df9` Milestone 6: live training — kind=live programs, computed seats + registration windows, session schedule, gated Meet/recording links, reminders, Mini App live settings, 132 tests
 - Milestone 7: consultations & booking — types/slots/bookings, booking orders through the M5 pipeline, cancellation windows, Telegram schedule commands, 147 tests
-- Milestone 8: student dashboard — progress + learn API, invoices/files, account + password with session revocation, support inbox, lesson player (hls.js over M4 tokens), 159 tests (this commit)
+- Milestone 8: student dashboard — progress + learn API, invoices/files, account + password with session revocation, support inbox, lesson player (hls.js over M4 tokens), 159 tests (`3accfe7`)
+- Milestone 9: website content — content schema (0008), Telegram CMS with bilingual publish gates, public content API, Express contact endpoint, real blog/projects/testimonials/legal pages + announcement banner, 165 tests (this commit)
 
 ## Next concrete action
 
-Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M9 (website content).
+Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with staging deployment of the completed M0–M9 build.

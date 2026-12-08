@@ -15,6 +15,8 @@ import checkoutRouter from "./checkout";
 import webhookRouter from "./webhook";
 import adminConsultationsRouter from "./admin-consultations";
 import adminSupportRouter from "./admin-support";
+import contentRouter from "./content";
+import contactRouter from "./contact";
 
 const router: IRouter = Router();
 
@@ -35,6 +37,10 @@ router.use("/consultations", consultationsRouter);
 router.use("/dashboard", dashboardRouter);
 // Support inbox (M8): tickets and replies.
 router.use("/support", supportRouter);
+// Website content (M9): blog, announcements, testimonials, projects.
+router.use(contentRouter);
+// Public contact form (M9) — validated + rate-limited, owner Telegram only.
+router.use("/contact", contactRouter);
 // Short-lived playback tokens + token-protected HLS assets (M4).
 router.use("/playback", playbackRouter);
 // Course management needs its own mount before the generic /admin auth router.

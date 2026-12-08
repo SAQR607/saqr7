@@ -28,6 +28,8 @@ import ConsultationsDetail from "@/pages/ConsultationsDetail";
 import Services from "@/pages/Services";
 import Testimonials from "@/pages/Testimonials";
 import Blog from "@/pages/Blog";
+import BlogDetail from "@/pages/BlogDetail";
+import Projects from "@/pages/Projects";
 import Contact from "@/pages/Contact";
 import Privacy from "@/pages/legal/Privacy";
 import Terms from "@/pages/legal/Terms";
@@ -108,7 +110,9 @@ function LanguageGate() {
                 <Route path="/consultations" component={Consultations} />
                 <Route path="/services" component={Services} />
                 <Route path="/testimonials" component={Testimonials} />
+                <Route path="/blog/:slug" component={BlogDetail} />
                 <Route path="/blog" component={Blog} />
+                <Route path="/projects" component={Projects} />
                 <Route path="/contact" component={Contact} />
                 <Route path="/privacy" component={Privacy} />
                 <Route path="/terms" component={Terms} />

@@ -49,6 +49,8 @@ export default function Navbar() {
     { to: "/live-training", label: lang === "ar" ? "التدريب المباشر" : "Live Training" },
     { to: "/consultations", label: lang === "ar" ? "الاستشارات" : "Consultations" },
     { to: "/services", label: t.nav.services },
+    { to: "/projects", label: lang === "ar" ? "المشاريع" : "Projects" },
+    { to: "/blog", label: lang === "ar" ? "المدونة" : "Blog" },
     { to: "/contact", label: t.nav.contact },
     { to: "/login", label: lang === "ar" ? "دخول" : "Sign in" },
   ];

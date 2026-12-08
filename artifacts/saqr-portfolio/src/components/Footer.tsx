@@ -1,10 +1,16 @@
+import { Link } from "wouter";
 import { useLanguage } from "@/i18n";
 import { siteConfig } from "@/config/siteConfig";
 import { TerminalSquare, Linkedin } from "lucide-react";
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const year = new Date().getFullYear();
+  const legal = [
+    { to: "/privacy", label: lang === "ar" ? "الخصوصية" : "Privacy" },
+    { to: "/terms", label: lang === "ar" ? "الشروط" : "Terms" },
+    { to: "/refunds", label: lang === "ar" ? "الاسترداد" : "Refunds" },
+  ];
 
   return (
     <footer className="py-8 border-t border-foreground/5 bg-background">
@@ -15,8 +21,17 @@ export default function Footer() {
             <span className="font-bold text-xl tracking-widest text-gradient uppercase">SAQR</span>
           </div>
 
-          <div className="text-sm text-muted-foreground text-center">
-            &copy; {year} Saqr. {t.footer.copyright}.
+          <div className="text-sm text-muted-foreground text-center space-y-1.5">
+            <div>
+              &copy; {year} Saqr. {t.footer.copyright}.
+            </div>
+            <div className="flex justify-center gap-4">
+              {legal.map((l) => (
+                <Link key={l.to} href={l.to} className="hover:text-primary transition-colors">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center gap-5 text-sm text-muted-foreground">

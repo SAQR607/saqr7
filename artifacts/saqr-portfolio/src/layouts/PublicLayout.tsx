@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
+import AnnouncementBanner from "@/components/AnnouncementBanner";
 
 /** Chrome shared by every public page: navbar, footer, scroll restore. */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+      <AnnouncementBanner />
       <Navbar />
       <main className="flex-1 w-full">{children}</main>
       <Suspense fallback={null}>

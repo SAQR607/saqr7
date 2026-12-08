@@ -204,3 +204,13 @@ export async function wasNotified(dedupeKey: string): Promise<boolean> {
   });
   return row?.status === "sent";
 }
+
+/**
+ * Direct (non-deduped) Telegram message to the owner chat — used by the
+ * contact form (M9), which has no dedupe key (every message is unique).
+ * Throws `telegram_not_configured` when the chat id / token are missing so
+ * callers can answer honestly instead of pretending delivery.
+ */
+export async function sendOwnerTelegram(text: string): Promise<void> {
+  await sendTelegram(text);
+}

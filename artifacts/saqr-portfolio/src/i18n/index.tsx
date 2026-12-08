@@ -170,26 +170,7 @@ export const translations = {
     },
     testimonials: {
       heading: "Client Feedback",
-      items: [
-        {
-          name: "Alex Morrison",
-          role: "CTO · SaaS Startup",
-          avatar: "A",
-          text: "The automated support system Ibrahim built has been transformative. We handle 3× the ticket volume without adding headcount. The architecture is clean and he was proactive every step of the way.",
-        },
-        {
-          name: "Sarah Okafor",
-          role: "Director of Operations · Enterprise",
-          avatar: "S",
-          text: "Ibrahim's n8n automation pipeline gave our HR team back three full days every week. It connects everything seamlessly and handles edge cases we hadn't even thought of. Outstanding execution.",
-        },
-        {
-          name: "Khalid Al-Rashidi",
-          role: "Course Student · Bootcamp Graduate",
-          avatar: "K",
-          text: "Ibrahim's teaching style is completely different — everything is practical, real projects, real problems. I went from zero to building and deploying my first backend API in 8 weeks. Best investment I've made.",
-        },
-      ],
+      empty: "No published testimonials yet — real client quotes appear here once they are shared.",
     },
     cta: {
       badge: "Let's Work Together",
@@ -382,6 +363,24 @@ export const translations = {
       videoError: "The video could not be loaded. Please try again.",
       progress: "Progress",
       completed: "Completed",
+    },
+    blog: {
+      heading: "Blog",
+      subheading: "Articles and updates from SAQR.",
+      error: "Could not load posts. Please try again.",
+      empty: "No posts published yet — check back soon.",
+      article: "Article",
+      readMore: "Read more",
+      notFound: "Post not found",
+      notFoundHint: "This post does not exist or is not published yet.",
+      back: "Back to blog",
+    },
+    projectsPage: {
+      heading: "Projects",
+      subheading: "Selected work — real systems built and shipped.",
+      error: "Could not load projects. Please try again.",
+      empty: "No projects published yet.",
+      visit: "Visit",
     },
     auth: {
       loginTitle: "Sign in",
@@ -858,26 +857,7 @@ export const translations = {
     },
     testimonials: {
       heading: "آراء العملاء",
-      items: [
-        {
-          name: "Alex Morrison",
-          role: "CTO · شركة SaaS ناشئة",
-          avatar: "A",
-          text: "نظام أتمتة الدعم الذي بناه إبراهيم كان تحويلياً. نعالج الآن 3× حجم التذاكر دون إضافة موظفين. البنية نظيفة والجودة استثنائية.",
-        },
-        {
-          name: "Sarah Okafor",
-          role: "مديرة العمليات · شركة مؤسسية",
-          avatar: "S",
-          text: "خط أتمتة n8n الذي بناه إبراهيم أعاد لفريق الموارد البشرية 3 أيام كل أسبوع. يربط كل شيء بسلاسة ويعالج حالات لم نفكر بها.",
-        },
-        {
-          name: "خالد الراشدي",
-          role: "طالب · خريج البوتكامب",
-          avatar: "K",
-          text: "أسلوب إبراهيم في التدريس مختلف تماماً — كل شيء عملي، مشاريع حقيقية، مشاكل حقيقية. انتقلت من الصفر إلى بناء ونشر أول API خلفي لي في 8 أسابيع.",
-        },
-      ],
+      empty: "لا توجد آراء منشورة بعد — تظهر هنا آراء العملاء الحقيقية عند مشاركتها.",
     },
     cta: {
       badge: "لنعمل معاً",
@@ -1069,6 +1049,24 @@ export const translations = {
       videoError: "تعذّر تحميل الفيديو. حاول مرة أخرى.",
       progress: "التقدم",
       completed: "مكتمل",
+    },
+    blog: {
+      heading: "المدونة",
+      subheading: "مقالات وتحديثات من سقر.",
+      error: "تعذّر تحميل المقالات. حاول مرة أخرى.",
+      empty: "لا مقالات منشورة بعد — عد قريبًا.",
+      article: "مقال",
+      readMore: "اقرأ المزيد",
+      notFound: "المقال غير موجود",
+      notFoundHint: "هذا المقال غير موجود أو غير منشور بعد.",
+      back: "العودة إلى المدونة",
+    },
+    projectsPage: {
+      heading: "المشاريع",
+      subheading: "أعمال مختارة — أنظمة حقيقية بُنيت ونُشرت.",
+      error: "تعذّر تحميل المشاريع. حاول مرة أخرى.",
+      empty: "لا مشاريع منشورة بعد.",
+      visit: "زيارة",
     },
     auth: {
       loginTitle: "تسجيل الدخول",
