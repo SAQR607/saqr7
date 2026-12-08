@@ -7,11 +7,14 @@ import adminFinanceRouter from "./admin-finance";
 import coursesRouter from "./courses";
 import liveRouter from "./live";
 import consultationsRouter from "./consultations";
+import dashboardRouter from "./dashboard";
+import supportRouter from "./support";
 import playbackRouter from "./playback";
 import authRouter from "./auth";
 import checkoutRouter from "./checkout";
 import webhookRouter from "./webhook";
 import adminConsultationsRouter from "./admin-consultations";
+import adminSupportRouter from "./admin-support";
 
 const router: IRouter = Router();
 
@@ -28,6 +31,10 @@ router.use("/courses", coursesRouter);
 router.use("/live", liveRouter);
 // Consultations (M7): types, availability, booking, cancellation.
 router.use("/consultations", consultationsRouter);
+// Student dashboard (M8): courses + progress, invoices, files.
+router.use("/dashboard", dashboardRouter);
+// Support inbox (M8): tickets and replies.
+router.use("/support", supportRouter);
 // Short-lived playback tokens + token-protected HLS assets (M4).
 router.use("/playback", playbackRouter);
 // Course management needs its own mount before the generic /admin auth router.
@@ -39,6 +46,8 @@ router.use("/admin", adminUploadsRouter);
 router.use("/admin/finance", adminFinanceRouter);
 // Consultation types, slots, bookings (M7) — before the generic /admin auth.
 router.use("/admin/consultations", adminConsultationsRouter);
+// Support inbox (M8) — answer/close student tickets.
+router.use("/admin/support", adminSupportRouter);
 router.use("/admin", adminRouter);
 
 export default router;

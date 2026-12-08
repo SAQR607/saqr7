@@ -371,6 +371,18 @@ export const translations = {
       buyNow: "Buy now",
       owned: "You already own this course",
     },
+    learn: {
+      loading: "Opening course…",
+      notFound: "Course not available",
+      notFoundHint: "You are not enrolled in this course yet, or it no longer exists.",
+      back: "Back to dashboard",
+      contents: "Course content",
+      attachments: "Lesson files",
+      noVideo: "This lesson has no video yet.",
+      videoError: "The video could not be loaded. Please try again.",
+      progress: "Progress",
+      completed: "Completed",
+    },
     auth: {
       loginTitle: "Sign in",
       registerTitle: "Create account",
@@ -577,6 +589,11 @@ export const translations = {
         paidOrders: "Paid orders",
         none: "none",
         ownerOnly: "Confirm / complete / no-show / cancel are owner-only actions.",
+      },
+      support: {
+        title: "Support",
+        subtitle: "Answer student support tickets.",
+        error: "Something went wrong. Please try again.",
       },
       courses: {
         title: "Recorded Courses",
@@ -1041,6 +1058,18 @@ export const translations = {
       buyNow: "اشترِ الآن",
       owned: "أنت مالك هذه الدورة بالفعل",
     },
+    learn: {
+      loading: "جارٍ فتح الدورة…",
+      notFound: "الدورة غير متاحة",
+      notFoundHint: "لست مشتركًا في هذه الدورة بعد، أو إنها لم تعد موجودة.",
+      back: "العودة إلى لوحتي",
+      contents: "محتوى الدورة",
+      attachments: "ملفات الدرس",
+      noVideo: "لا يوجد فيديو لهذا الدرس بعد.",
+      videoError: "تعذّر تحميل الفيديو. حاول مرة أخرى.",
+      progress: "التقدم",
+      completed: "مكتمل",
+    },
     auth: {
       loginTitle: "تسجيل الدخول",
       registerTitle: "إنشاء حساب",
@@ -1247,6 +1276,11 @@ export const translations = {
         paidOrders: "الطلبات المدفوعة",
         none: "لا يوجد",
         ownerOnly: "التأكيد والإكمال وعدم الحضور والإلغاء إجراءات حصرية للمالك.",
+      },
+      support: {
+        title: "الدعم",
+        subtitle: "الرد على تذاكر دعم الطلاب.",
+        error: "حدث خطأ ما. حاول مرة أخرى.",
       },
       courses: {
         title: "الدورات المسجلة",

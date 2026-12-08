@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { createHash, randomBytes } from "node:crypto";
-import { eq, sessions, users } from "@workspace/db";
+import { eq, sessions, users, and, isNull, ne } from "@workspace/db";
 import { env, isProduction } from "../config/env";
 import { hashPassword, verifyPassword } from "../lib/passwords";
 import {
@@ -10,7 +10,7 @@ import {
   hashSessionToken,
   SESSION_TTL_MS,
 } from "../lib/sessions";
-import { COOKIE_NAME, STUDENT_COOKIE_NAME, csrfGuard } from "../lib/guard";
+import { COOKIE_NAME, STUDENT_COOKIE_NAME, csrfGuard, requireStudent } from "../lib/guard";
 import { rateLimit } from "../lib/rate-limit";
 import { notifyStudentEmail } from "../lib/notify";
 import { getDb } from "../db";
@@ -263,8 +263,73 @@ router.get("/me", async (req, res) => {
   return res.json({ user: publicUser(user) });
 });
 
-/** POST /api/auth/forgot — always 202; emails a single-use reset link. */
-router.post("/forgot", async (req, res) => {
+/** PATCH /api/auth/me — update the student's display name (M8). */
+router.patch("/me", async (req, res) => {
+  const user = await requireStudent(req, res);
+  if (!user) return;
+
+  const parsed = z
+    .object({ fullName: z.string().trim().min(2).max(200) })
+    .safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_request" });
+
+  const [row] = await getDb()
+    .update(users)
+    .set({ fullName: parsed.data.fullName, updatedAt: new Date() })
+    .where(eq(users.id, user.id))
+    .returning();
+  return res.json({ user: publicUser(row!) });
+});
+
+/**
+ * POST /api/auth/password — change the password while signed in (M8).
+ * The current password is required, and every OTHER session is revoked so a
+ * stolen cookie stops working the moment the owner changes the password.
+ */
+router.post("/password", async (req, res) => {
+  const ip = req.ip ?? "unknown";
+  if (rateLimited(res, `auth-password:${ip}`, 10)) return;
+
+  const user = await requireStudent(req, res);
+  if (!user) return;
+
+  const parsed = z
+    .object({ currentPassword: z.string().min(1).max(200), newPassword: passwordSchema })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    return res
+      .status(400)
+      .json({ error: parsed.error.issues[0]?.message ?? "invalid_request" });
+  }
+
+  if (!user.passwordHash) return res.status(400).json({ error: "no_password" });
+  const ok = await verifyPassword(parsed.data.currentPassword, user.passwordHash);
+  if (!ok) return res.status(400).json({ error: "wrong_password" });
+
+  const now = new Date();
+  await getDb()
+    .update(users)
+    .set({ passwordHash: await hashPassword(parsed.data.newPassword), updatedAt: now })
+    .where(eq(users.id, user.id));
+
+  const raw = req.cookies?.[STUDENT_COOKIE_NAME];
+  if (typeof raw === "string" && raw) {
+    await getDb()
+      .update(sessions)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(sessions.userId, user.id),
+          ne(sessions.id, hashSessionToken(raw)), // the current session survives
+          isNull(sessions.revokedAt),
+        ),
+      );
+  }
+
+  return res.json({ ok: true });
+});
+
+/** POST /api/auth/forgot — always 202; emails a single-use reset link. */router.post("/forgot", async (req, res) => {
   const ip = req.ip ?? "unknown";
   if (rateLimited(res, `auth-forgot:${ip}`, 5)) return;
 

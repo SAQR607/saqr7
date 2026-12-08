@@ -20,7 +20,10 @@ export type Permission =
   // Financial module (M5): OWNER-ONLY — supervisors can never approve
   // payments, refunds or change coupons, whatever the frontend shows.
   | "finance:read"
-  | "finance:write";
+  | "finance:write"
+  // Support inbox (M8): both admin roles may answer students — no money and
+  // no publication rights are implied by it.
+  | "support:write";
 
 const PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = {
   owner: new Set<Permission>([
@@ -30,10 +33,11 @@ const PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = {
     "courses:archive",
     "finance:read",
     "finance:write",
+    "support:write",
   ]),
   // Supervisors may prepare and edit content but never change public
   // visibility (publish/unpublish/archive) — owner-only actions.
-  supervisor: new Set<Permission>(["courses:read", "courses:write"]),
+  supervisor: new Set<Permission>(["courses:read", "courses:write", "support:write"]),
 };
 
 /** Resolves a numeric Telegram ID to its server-assigned role, or null. */

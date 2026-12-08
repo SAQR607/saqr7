@@ -40,12 +40,14 @@ import ResetPassword from "@/pages/auth/ResetPassword";
 import VerifyEmail from "@/pages/auth/VerifyEmail";
 import Checkout from "@/pages/Checkout";
 import Dashboard from "@/pages/dashboard/Dashboard";
+import Learn from "@/pages/Learn";
 // ── Telegram Mini App admin (no public marketing chrome) ────────────────────
 import Admin from "@/pages/admin/Admin";
 import AdminCourses from "@/pages/admin/AdminCourses";
 import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
 import AdminFinance from "@/pages/admin/AdminFinance";
 import AdminConsultations from "@/pages/admin/AdminConsultations";
+import AdminSupport from "@/pages/admin/AdminSupport";
 
 const queryClient = new QueryClient();
 
@@ -89,6 +91,7 @@ function LanguageGate() {
           <Route path="/admin/courses/:id" component={AdminCourseEditor} />
           <Route path="/admin/courses" component={AdminCourses} />
           <Route path="/admin/consultations" component={AdminConsultations} />
+          <Route path="/admin/support" component={AdminSupport} />
           <Route path="/admin/finance" component={AdminFinance} />
           <Route path="/admin" component={Admin} />
           <Route>
@@ -98,6 +101,7 @@ function LanguageGate() {
                 <Route path="/about" component={About} />
                 <Route path="/courses" component={Courses} />
                 <Route path="/courses/:slug" component={CourseDetail} />
+                <Route path="/learn/:slug" component={Learn} />
                 <Route path="/live-training" component={LiveTraining} />
                 <Route path="/live-training/:slug" component={LiveTrainingDetail} />
                 <Route path="/consultations/:slug" component={ConsultationsDetail} />

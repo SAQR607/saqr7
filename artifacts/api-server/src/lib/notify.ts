@@ -38,9 +38,13 @@ type Template =
   | "live_session_reminder"
   | "consultation_booked"
   | "consultation_reminder"
-  | "consultation_cancelled";
+  | "consultation_cancelled"
+  | "support_ticket"
+  | "support_reply";
 
 const EMAIL_TITLES: Record<Template, { en: string; ar: string }> = {
+  support_reply: { en: "We replied to your ticket", ar: "تم الرد على تذكرتك" },
+  support_ticket: { en: "New support ticket", ar: "تذاكر دعم جديدة" },
   consultation_booked: { en: "Consultation booked", ar: "تم حجز الاستشارة" },
   consultation_reminder: { en: "Your consultation is tomorrow", ar: "استشارتك غداً" },
   consultation_cancelled: { en: "Consultation cancelled", ar: "تم إلغاء الاستشارة" },

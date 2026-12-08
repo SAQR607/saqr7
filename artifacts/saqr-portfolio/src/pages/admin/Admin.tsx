@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { BookOpen, CalendarCheck, Loader2, Wallet } from "lucide-react";
+import { BookOpen, CalendarCheck, LifeBuoy, Loader2, Wallet } from "lucide-react";
 import { useLanguage } from "@/i18n";
 import AdminShell, { useAdminShell } from "./AdminShell";
 
@@ -33,7 +33,7 @@ export default function Admin() {
         </span>
       </div>
 
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {/* Real module (M3): course content management. */}
         <Link
           href="/admin/courses"
@@ -76,6 +76,21 @@ export default function Admin() {
           <p className="text-muted-foreground text-xs mt-1">{t.admin.consultations.subtitle}</p>
           <span className="mt-auto self-start text-[11px] font-medium text-primary border border-primary/30 rounded-full px-2.5 py-1">
             {t.admin.consultations.title} →
+          </span>
+        </Link>
+
+        {/* Real module (M8): answer student support tickets. */}
+        <Link
+          href="/admin/support"
+          className="glass-card p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <LifeBuoy className="h-5 w-5 text-primary" aria-hidden />
+            <h2 className="font-semibold text-sm">{t.admin.support.title}</h2>
+          </div>
+          <p className="text-muted-foreground text-xs mt-1">{t.admin.support.subtitle}</p>
+          <span className="mt-auto self-start text-[11px] font-medium text-primary border border-primary/30 rounded-full px-2.5 py-1">
+            {t.admin.support.title} →
           </span>
         </Link>
 

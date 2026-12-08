@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 ## Current milestone
 
-**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (132/132 tests, build green, commit `f2b5df9`). **Milestone 7 — consultations** implemented locally (147/147 tests, build green). **Milestone 8** next (student dashboard). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
+**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (132/132 tests, build green, commit `f2b5df9`). **Milestone 7 — consultations** implemented locally (147/147 tests, commit `beb8288`). **Milestone 8 — student dashboard** implemented locally (159/159 tests, build green). **Milestone 9** next (website content). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
 
 ## Completed
 
@@ -229,6 +229,27 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 **Evidence level: locally implemented + locally tested.** NOT sandbox-tested (no XPay credentials), NOT live-tested. Google Calendar is a no-op until credentials are provided; booking payments have never moved real money.
 
+### Milestone 8 — Student Dashboard (2026-12-08)
+
+**Core design:** migration `0007_student_dashboard` adds `lesson_progress` (unique per user+lesson, denormalized `courseId`, monotonic percent, completed at ≥90% of runtime) and `support_tickets` / `support_messages` (student ↔ admin thread, status `open → answered | closed`). Everything else is assembled from the existing M5/M6/M7 tables — no duplicated money or enrollment state.
+
+**Dashboard API** (`/api/dashboard/*`, session-scoped):
+- `GET /courses` — active enrollments (`status='active'` AND not revoked) with lesson totals, completed count, percent and the last watched lesson as the resume point.
+- `POST /progress` — the player reports its position; the enrollment is re-checked exactly like playback authorization, percent is clamped 0–100 and only ever moves forward (rewatching never un-completes), completion at ≥90% of duration; rate-limited 240/min per IP.
+- `GET /learn/:slug` — the learner view: sections with lesson bodies, `hasVideo` (true only when the HLS manifest exists), attachments and per-lesson progress. Paid courses require an active enrollment and answer 404 otherwise (no existence leak); lesson bodies are never part of the public outline.
+- `GET /invoices` + `GET /invoices/:orderId` — paid orders only, stable `INV-<order-id>` number, line items (snapshot fallback for booking orders which have no `order_items`), discount + coupon, total, and the real payment reference (null when no payment row exists — never invented). A foreign or unpaid order is indistinguishable from a missing one.
+- `GET /files` — lesson attachments from enrolled courses only.
+
+**Account:** `PATCH /api/auth/me` (display name) and `POST /api/auth/password` — the current password is required, and every OTHER session is revoked while the current one survives.
+
+**Support:** students get `/api/support/tickets` (create with first message, thread read, reply; a student reply reopens the ticket, `closed` rejects with 409) plus an owner Telegram alert per new ticket. Admins get `/api/admin/support` behind a new `support:write` permission granted to BOTH owner and supervisor: list with student identity, thread, answer (emails the student, deduped per message) and close. A foreign ticket 404s for both sides; students have no admin session at all.
+
+**Frontend:** the dashboard now shows My courses (progress bar, Continue → `/learn/:slug?lesson=…`), live registrations, consultations, orders, invoices with inline detail, files, the support inbox and account settings (name + password with an honest "signed out everywhere else" note). New `/learn/:slug` lesson player streams video through the M4 playback token using hls.js (Safari plays HLS natively), refreshes the token once on a fatal stream error, and reports position at most every 10 s plus immediately on pause/ended. Mini App gained the `AdminSupport` page and an admin dashboard card.
+
+**Tests: 159/159 passing** (12 new in `src/routes/m8.test.ts`: enrollment-scoped course list, gated + monotonic progress with resume point, revoked access disappearing from list and progress, learner-view gating + bodies + video readiness, invoice list/detail scoping, files scoping, profile rename without any credential material, password change revoking other sessions, ticket lifecycle with owner alert + admin reply email + reopen, supervisor answering, closed tickets rejecting replies on both sides). Typecheck, production build and secret scan green.
+
+**Evidence level: locally implemented + locally tested.** NOT sandbox-tested, NOT live-tested. Email/Telegram notification rows are written but actual delivery still needs Resend/Telegram credentials; the video player has never streamed a real R2 asset (needs the M4 bucket).
+
 
 
 - [x] M0: secret removed, scanning + env validation, typecheck + build, committed
@@ -240,6 +261,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - [x] M5: playback session↔token binding (Section 3), student auth, financial schema + migration, checkout/coupons/manual/refunds, XPay adapter + webhook security, owner-only finance console, 123 tests
 - [x] M6: live programs (kind=live), computed seat capacity + registration windows, free + paid registration through the M5 pipeline, session schedule CRUD, enrollment-gated Meet/recording links, reminders, Mini App live settings + seat revocation, 132 tests
 - [x] M7: consultation types/slots/bookings (migration 0006), booking orders through the M5 pipeline (deposit + balance), computed slot occupancy with row locks, cancellation windows, owner-only lifecycle, Telegram schedule commands, 147 tests
+- [x] M8: lesson progress + support schema (migration 0007), dashboard API (courses/progress/learn/invoices/files), account name + password with session revocation, support inbox with owner/supervisor replies, lesson player over M4 playback tokens (hls.js), 159 tests
 - [ ] M5: XPay sandbox test + merchant approval — **blocked on owner** (sandbox keys, then merchant onboarding; wallet settlement must be confirmed before any live payment)
 - [ ] M5: Resend live delivery — **blocked on owner** (API key + verified `saqr7.tech` sending domain)
 - [ ] M5: R2 payment proofs live — **blocked on owner** (same R2 token as M4, see `docs/cloudflare-r2-setup.md`)
@@ -249,7 +271,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 ## Next milestone
 
-**Milestone 8** — student dashboard: purchased courses, progress, last watched lesson, live registrations, consultations, payments, invoices, files, profile, password, support tickets. Admin stays Telegram Bot + Mini App (no separate web admin).
+**Milestone 9** — website content: blog/articles managed through Telegram, technical services, testimonials, projects, contact form, announcements and policies. No agreed feature stays a `ComingSoon` placeholder.
 
 ## Technical blockers
 
@@ -267,8 +289,9 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - Milestone 4: Cloudflare R2 video infrastructure — direct uploads, FFmpeg/HLS worker, playback tokens, public course pages, upload UI, 93 tests
 - Milestone 5: authentication, payments & enrollment — playback session binding, student auth, financial schema, checkout/XPay/webhook, owner-only finance console, 123 tests
 - `f2b5df9` Milestone 6: live training — kind=live programs, computed seats + registration windows, session schedule, gated Meet/recording links, reminders, Mini App live settings, 132 tests
-- Milestone 7: consultations & booking — types/slots/bookings, booking orders through the M5 pipeline, cancellation windows, Telegram schedule commands, 147 tests (this commit)
+- Milestone 7: consultations & booking — types/slots/bookings, booking orders through the M5 pipeline, cancellation windows, Telegram schedule commands, 147 tests
+- Milestone 8: student dashboard — progress + learn API, invoices/files, account + password with session revocation, support inbox, lesson player (hls.js over M4 tokens), 159 tests (this commit)
 
 ## Next concrete action
 
-Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M8 (student dashboard) and M9 (website content).
+Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M9 (website content).
