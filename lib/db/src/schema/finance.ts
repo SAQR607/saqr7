@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql, relations } from "drizzle-orm";
 import { users } from "./users";
+import { consultationBookings } from "./consultations";
 
 /**
  * M5 financial schema — orders, payments (XPay + manual), enrollments,
@@ -67,7 +68,8 @@ const updatedAt = timestamp("updated_at", { withTimezone: true })
   .notNull()
   .defaultNow();
 
-/** Orders: one per course purchase attempt; snapshots freeze the price. */
+/** Orders: one purchase attempt; snapshots freeze the price. M7: exactly one
+ * target per order — a course OR a consultation booking (XOR check below). */
 export const orders = pgTable(
   "orders",
   {
@@ -78,10 +80,14 @@ export const orders = pgTable(
     status: orderStatusEnum("status").notNull().default("awaiting_payment"),
     currency: varchar("currency", { length: 3 }).notNull().default("EGP"),
     // Purchase-time snapshots — history never changes with catalog pricing.
-    courseId: uuid("course_id").notNull(),
-    courseSlug: text("course_slug").notNull(),
+    courseId: uuid("course_id"), // null = consultation booking order
+    courseSlug: text("course_slug"),
     courseTitleAr: text("course_title_ar"),
     courseTitleEn: text("course_title_en"),
+    consultationBookingId: uuid("consultation_booking_id").references(
+      () => consultationBookings.id,
+      { onDelete: "restrict" },
+    ),
     subtotalMinor: integer("subtotal_minor").notNull(), // catalog price at purchase
     discountMinor: integer("discount_minor").notNull().default(0),
     totalMinor: integer("total_minor").notNull(),
@@ -99,6 +105,11 @@ export const orders = pgTable(
     check("orders_total_nonnegative", sql`${t.totalMinor} >= 0`),
     check("orders_discount_nonnegative", sql`${t.discountMinor} >= 0`),
     check("orders_discount_le_subtotal", sql`${t.discountMinor} <= ${t.subtotalMinor}`),
+    // Exactly one target: course XOR consultation booking.
+    check(
+      "orders_target_xor",
+      sql`(case when ${t.courseId} is null then 0 else 1 end) + (case when ${t.consultationBookingId} is null then 0 else 1 end) = 1`,
+    ),
   ],
 );
 

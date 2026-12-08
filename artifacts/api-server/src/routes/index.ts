@@ -6,10 +6,12 @@ import adminUploadsRouter from "./admin-uploads";
 import adminFinanceRouter from "./admin-finance";
 import coursesRouter from "./courses";
 import liveRouter from "./live";
+import consultationsRouter from "./consultations";
 import playbackRouter from "./playback";
 import authRouter from "./auth";
 import checkoutRouter from "./checkout";
 import webhookRouter from "./webhook";
+import adminConsultationsRouter from "./admin-consultations";
 
 const router: IRouter = Router();
 
@@ -24,6 +26,8 @@ router.use("/webhooks/xpay", webhookRouter);
 router.use("/courses", coursesRouter);
 // Live training (M6): programs, seats, free registration, session access.
 router.use("/live", liveRouter);
+// Consultations (M7): types, availability, booking, cancellation.
+router.use("/consultations", consultationsRouter);
 // Short-lived playback tokens + token-protected HLS assets (M4).
 router.use("/playback", playbackRouter);
 // Course management needs its own mount before the generic /admin auth router.
@@ -33,6 +37,8 @@ router.use("/admin", adminUploadsRouter);
 // Financial administration — owner-only (M5), mounted before the generic
 // /admin auth router like the other feature routers.
 router.use("/admin/finance", adminFinanceRouter);
+// Consultation types, slots, bookings (M7) — before the generic /admin auth.
+router.use("/admin/consultations", adminConsultationsRouter);
 router.use("/admin", adminRouter);
 
 export default router;

@@ -24,6 +24,7 @@ import CourseDetail from "@/pages/CourseDetail";
 import LiveTraining from "@/pages/LiveTraining";
 import LiveTrainingDetail from "@/pages/LiveTrainingDetail";
 import Consultations from "@/pages/Consultations";
+import ConsultationsDetail from "@/pages/ConsultationsDetail";
 import Services from "@/pages/Services";
 import Testimonials from "@/pages/Testimonials";
 import Blog from "@/pages/Blog";
@@ -44,6 +45,7 @@ import Admin from "@/pages/admin/Admin";
 import AdminCourses from "@/pages/admin/AdminCourses";
 import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
 import AdminFinance from "@/pages/admin/AdminFinance";
+import AdminConsultations from "@/pages/admin/AdminConsultations";
 
 const queryClient = new QueryClient();
 
@@ -86,6 +88,7 @@ function LanguageGate() {
           {/* Admin renders full-screen without the public navbar/footer. */}
           <Route path="/admin/courses/:id" component={AdminCourseEditor} />
           <Route path="/admin/courses" component={AdminCourses} />
+          <Route path="/admin/consultations" component={AdminConsultations} />
           <Route path="/admin/finance" component={AdminFinance} />
           <Route path="/admin" component={Admin} />
           <Route>
@@ -97,6 +100,7 @@ function LanguageGate() {
                 <Route path="/courses/:slug" component={CourseDetail} />
                 <Route path="/live-training" component={LiveTraining} />
                 <Route path="/live-training/:slug" component={LiveTrainingDetail} />
+                <Route path="/consultations/:slug" component={ConsultationsDetail} />
                 <Route path="/consultations" component={Consultations} />
                 <Route path="/services" component={Services} />
                 <Route path="/testimonials" component={Testimonials} />

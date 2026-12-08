@@ -10,6 +10,7 @@ import { botEnv } from "../config/bot-env";
 import { pool } from "@workspace/db";
 import { logger } from "../lib/logger";
 import { createUpdateHandler, type TelegramUpdate } from "./handler";
+import { runAdminCommand } from "./commands";
 import { acquirePollLock, type PollLock } from "./lock";
 
 const API_BASE = `https://api.telegram.org/bot${botEnv.TELEGRAM_BOT_TOKEN}`;
@@ -107,6 +108,7 @@ async function main(): Promise<void> {
         ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
       });
     },
+    command: runAdminCommand,
   });
 
   const controller = new AbortController();

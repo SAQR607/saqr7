@@ -1,5 +1,6 @@
 import { and, eq, inArray, sql } from "@workspace/db";
 import {
+  consultationBookings,
   couponUsage,
   coupons,
   courseTranslations,
@@ -375,6 +376,100 @@ export async function createOrder(
   });
 }
 
+// ── consultation booking orders (M7) ───────────────────────────────────────
+
+export interface BookingOrderInput {
+  userId: string;
+  booking: typeof consultationBookings.$inferSelect;
+  now?: Date;
+}
+
+/**
+ * Deposit (or balance) order for a consultation booking — the booking twin
+ * of createOrder(): same OPEN-order reuse, same 60-minute expiry, no coupons
+ * (consultations pay their listed price) and no line items (order_items are
+ * course-shaped).
+ */
+export async function createBookingOrder(
+  db: Db,
+  input: BookingOrderInput,
+): Promise<{ ok: true; order: typeof orders.$inferSelect } | { ok: false; error: string }> {
+  return db.transaction((tx) => createBookingOrderTx(tx, input));
+}
+
+/** Same as createBookingOrder, for callers that already hold a transaction. */
+export async function createBookingOrderTx(
+  tx: Tx,
+  input: BookingOrderInput,
+): Promise<{ ok: true; order: typeof orders.$inferSelect } | { ok: false; error: string }> {
+  const now = input.now ?? new Date();
+  const expiresAt = new Date(now.getTime() + 60 * 60 * 1000);
+  const { booking, userId } = input;
+
+  {
+    if (booking.status === "cancelled" || booking.status === "no_show") {
+      return { ok: false, error: "booking_closed" } as const;
+    }
+    // Pending bookings owe the deposit (or the full price when no deposit is
+    // configured); confirmed/completed bookings owe the remaining balance.
+    const due = booking.status === "pending_payment" ? booking.dueNowMinor : booking.balanceMinor;
+    if (due <= 0) return { ok: false, error: "nothing_due" } as const;
+
+    const [open] = await tx
+      .select()
+      .from(orders)
+      .where(
+        and(
+          eq(orders.consultationBookingId, booking.id),
+          sql`${orders.status} IN ('awaiting_payment','processing','awaiting_manual_verification')`,
+        ),
+      )
+      .orderBy(sql`${orders.createdAt} desc`)
+      .limit(1);
+
+    if (open) {
+      if (open.totalMinor === due) {
+        // Idempotent retry: refresh the expiry, keep the same order.
+        await tx.update(orders).set({ expiresAt, updatedAt: now }).where(eq(orders.id, open.id));
+        const updated = await tx.query.orders.findFirst({ where: eq(orders.id, open.id) });
+        return { ok: true, order: updated! } as const;
+      }
+      // The amount changed (stale deposit order after a policy edit): void it.
+      await tx.update(orders).set({ status: "cancelled", updatedAt: now }).where(eq(orders.id, open.id));
+    }
+
+    const [order] = await tx
+      .insert(orders)
+      .values({
+        userId,
+        status: "awaiting_payment",
+        currency: "EGP",
+        courseId: null,
+        courseSlug: null,
+        courseTitleAr: booking.titleAr,
+        courseTitleEn: booking.titleEn,
+        consultationBookingId: booking.id,
+        subtotalMinor: due,
+        discountMinor: 0,
+        totalMinor: due,
+        expiresAt,
+      })
+      .returning();
+
+    await audit(tx, {
+      actorUserId: userId,
+      actorRole: "student",
+      action: "order.created",
+      subjectType: "order",
+      subjectId: order.id,
+      detail: { bookingId: booking.id, due },
+    });
+    return { ok: true, order } as const;
+  }
+}
+
+// ── payment completion ─────────────────────────────────────────────────────
+
 // ── payment completion ─────────────────────────────────────────────────────
 
 export interface PaidInput {
@@ -392,7 +487,8 @@ export interface PaidResult {
   /** true when THIS call actually transitioned the order (false = replay). */
   newlyPaid: boolean;
   order: typeof orders.$inferSelect;
-  enrollmentId: string;
+  /** Course purchases grant an enrollment; booking payments do not. */
+  enrollmentId: string | null;
 }
 
 /**
@@ -424,10 +520,14 @@ export async function markOrderPaid(db: Db, input: PaidInput): Promise<PaidResul
         ),
       );
     if (dup) {
+      // Booking order: no enrollment exists (or ever will) — report honestly.
+      if (order.consultationBookingId) {
+        return { newlyPaid: false, order, enrollmentId: null } as const;
+      }
       const enrollment = await tx.query.enrollments.findFirst({
         where: and(
           eq(enrollments.userId, order.userId),
-          eq(enrollments.courseId, order.courseId),
+          eq(enrollments.courseId, order.courseId!),
         ),
       });
       return { newlyPaid: false, order, enrollmentId: enrollment!.id } as const;
@@ -453,13 +553,71 @@ export async function markOrderPaid(db: Db, input: PaidInput): Promise<PaidResul
       .where(eq(orders.id, order.id))
       .returning();
 
+    // ── M7 booking payment: confirm the deposit, or settle the balance ────
+    if (order.consultationBookingId) {
+      const booking = await tx.query.consultationBookings.findFirst({
+        where: eq(consultationBookings.id, order.consultationBookingId),
+      });
+      if (!booking) throw new Error("booking_not_found");
+
+      if (booking.status === "pending_payment") {
+        // First (deposit or full-price) payment → the booking becomes real.
+        // Cancelled/no-show bookings are never resurrected by a late payment:
+        // the money stays recorded and the owner refunds it.
+        await tx
+          .update(consultationBookings)
+          .set({ status: "confirmed", confirmedAt: new Date(), updatedAt: new Date() })
+          .where(
+            and(
+              eq(consultationBookings.id, booking.id),
+              eq(consultationBookings.status, "pending_payment"),
+            ),
+          );
+      } else if (
+        (booking.status === "confirmed" || booking.status === "completed") &&
+        booking.balanceMinor > 0 &&
+        // Only an order quoted FOR the balance settles it — a stale deposit
+        // order paying late records the money but changes nothing else.
+        order.totalMinor === booking.balanceMinor &&
+        !booking.balancePaidAt
+      ) {
+        await tx
+          .update(consultationBookings)
+          .set({ balancePaidAt: new Date(), updatedAt: new Date() })
+          .where(and(eq(consultationBookings.id, booking.id), sql`${consultationBookings.balancePaidAt} is null`));
+      }
+
+      if (input.attemptId) {
+        await tx
+          .update(paymentAttempts)
+          .set({
+            status: "succeeded",
+            updatedAt: new Date(),
+            ...(input.paymentIntentId ? { providerPaymentIntentId: input.paymentIntentId } : {}),
+          })
+          .where(eq(paymentAttempts.id, input.attemptId));
+      }
+
+      await audit(tx, {
+        actorUserId: input.actorUserId ?? order.userId,
+        actorRole: input.actorRole ?? "system",
+        action: "order.paid",
+        subjectType: "order",
+        subjectId: order.id,
+        detail: { provider: input.provider, providerReference: input.providerReference, bookingId: booking.id },
+      });
+
+      logger.info({ orderId: order.id, bookingId: booking.id }, "booking payment paid");
+      return { newlyPaid: true, order: updated, enrollmentId: null } as const;
+    }
+
     // Lifetime enrollment, unique per (user, course) — upsert so a repeated
     // payment for an already-enrolled student is a no-op, not a crash.
     const [enrollment] = await tx
       .insert(enrollments)
       .values({
         userId: order.userId,
-        courseId: order.courseId,
+        courseId: order.courseId!, // XOR check: a non-booking order has a course
         orderId: order.id,
         transactionId: txn.id,
         status: "active",
@@ -703,10 +861,14 @@ export async function recordRefundTransaction(
             .update(orders)
             .set({ status: "paid", updatedAt: new Date() }) // order stays paid; refund tracked separately
             .where(eq(orders.id, order.id));
-          await tx
-            .update(enrollments)
-            .set({ status: "refunded", revokedAt: new Date(), revokedReason: "refund_completed", updatedAt: new Date() })
-            .where(and(eq(enrollments.userId, order.userId), eq(enrollments.courseId, order.courseId)));
+          // Course orders only: booking deposits refund without touching an
+          // enrollment (there is none — see the orders XOR check).
+          if (order.courseId) {
+            await tx
+              .update(enrollments)
+              .set({ status: "refunded", revokedAt: new Date(), revokedReason: "refund_completed", updatedAt: new Date() })
+              .where(and(eq(enrollments.userId, order.userId), eq(enrollments.courseId, order.courseId)));
+          }
         }
       }
     }

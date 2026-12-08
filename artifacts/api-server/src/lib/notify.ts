@@ -35,9 +35,15 @@ type Template =
   | "refund_rejected"
   | "refund_completed"
   | "live_registration"
-  | "live_session_reminder";
+  | "live_session_reminder"
+  | "consultation_booked"
+  | "consultation_reminder"
+  | "consultation_cancelled";
 
 const EMAIL_TITLES: Record<Template, { en: string; ar: string }> = {
+  consultation_booked: { en: "Consultation booked", ar: "تم حجز الاستشارة" },
+  consultation_reminder: { en: "Your consultation is tomorrow", ar: "استشارتك غداً" },
+  consultation_cancelled: { en: "Consultation cancelled", ar: "تم إلغاء الاستشارة" },
   live_registration: { en: "Your seat is confirmed", ar: "تم تأكيد مقعدك" },
   live_session_reminder: { en: "Live session starting soon", ar: "جلسة مباشرة قادمة" },
   verify_email: { en: "Verify your email", ar: "أكّد بريدك الإلكتروني" },

@@ -215,8 +215,12 @@ async function sendPaidNotifications(orderId: string, userId: string): Promise<v
     to: user.email ?? "",
     template: "payment_confirmation",
     body: {
-      en: `Your payment for ${order.courseTitleEn ?? order.courseSlug} was received. You now have lifetime access.`,
-      ar: `تم استلام دفعك لدورة ${order.courseTitleAr ?? order.courseSlug}. لديك الآن وصول دائم.`,
+      en: order.consultationBookingId
+        ? `Your payment for "${order.courseTitleEn ?? "consultation"}" was received. Your consultation is confirmed.`
+        : `Your payment for ${order.courseTitleEn ?? order.courseSlug} was received. You now have lifetime access.`,
+      ar: order.consultationBookingId
+        ? `تم استلام دفعتك لاستشارة "${order.courseTitleAr ?? "استشارة"}". تم تأكيد حجزك.`
+        : `تم استلام دفعك لدورة ${order.courseTitleAr ?? order.courseSlug}. لديك الآن وصول دائم.`,
     },
   });
   await notifyOwnerTelegram({

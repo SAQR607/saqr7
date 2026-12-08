@@ -209,8 +209,12 @@ router.post("/manual-payments/:id/approve", async (req, res) => {
     to: (await db.query.users.findFirst({ where: eq(users.id, order.userId) }))?.email ?? "",
     template: "manual_payment_approved",
     body: {
-      en: `Your payment for ${order.courseTitleEn ?? order.courseSlug} was approved. You have lifetime access.`,
-      ar: `تم اعتماد دفعتك لدورة ${order.courseTitleAr ?? order.courseSlug}. لديك وصول دائم.`,
+      en: order.consultationBookingId
+        ? `Your payment for "${order.courseTitleEn ?? "consultation"}" was approved. Your consultation is confirmed.`
+        : `Your payment for ${order.courseTitleEn ?? order.courseSlug} was approved. You have lifetime access.`,
+      ar: order.consultationBookingId
+        ? `تم اعتماد دفعتك لاستشارة "${order.courseTitleAr ?? "استشارة"}". تم تأكيد حجزك.`
+        : `تم اعتماد دفعتك لدورة ${order.courseTitleAr ?? order.courseSlug}. لديك وصول دائم.`,
     },
   });
 
@@ -559,13 +563,16 @@ router.post("/refunds/:id/execute", async (req, res) => {
     confirmedBy: admin.user.id,
   });
 
-  if (succeeded) {
+  if (succeeded && order.courseId) {
+    // Course orders only — a booking deposit refund has no enrollment.
     await revokeEnrollment(db, {
       userId: order.userId,
       courseId: order.courseId,
       reason: "refund_completed",
       status: "refunded",
     });
+  }
+  if (succeeded) {
     await notifyStudentEmail({
       dedupeKey: `refund-completed:${request.id}`,
       to: (await db.query.users.findFirst({ where: eq(users.id, request.userId) }))?.email ?? "",

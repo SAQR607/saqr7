@@ -23,6 +23,12 @@ export interface UpdateHandlerDeps {
     text: string,
     replyMarkup?: Record<string, unknown>,
   ) => Promise<void>;
+  /**
+   * Admin schedule commands (M7): /schedule /bookings /cancel /complete
+   * /noshow → reply text, or null for unknown commands. Runs only for
+   * authorized admins; omitted in tests that don't exercise commands.
+   */
+  command?: (name: string, arg: string) => Promise<string | null>;
 }
 
 export type HandleResult = "processed" | "duplicate" | "ignored";
@@ -50,29 +56,48 @@ export function createUpdateHandler(deps: UpdateHandlerDeps) {
     if (!message) return "ignored";
     const { text, chat } = message;
     if (!text) return "ignored";
+    if (!text.startsWith("/")) return "ignored";
 
-    // Only /start is handled for now; everything else is ignored silently.
-    if (!text.startsWith("/start")) return "ignored";
-
+    // "/cmd@BotName arg..." → name + arg.
+    const [head, ...rest] = text.slice(1).split(/\s+/);
+    const name = (head ?? "").split("@")[0]!.toLowerCase();
     const chatId = chat.id;
     const fromId = message.from?.id;
-    if (fromId === undefined || !deps.authorizedIds.has(fromId)) {
+    const authorized = fromId !== undefined && deps.authorizedIds.has(fromId);
+
+    if (name === "start") {
+      if (!authorized) {
+        await deps.send(
+          chatId,
+          "Unauthorized. This bot is restricted to administrators.",
+        );
+        return "processed";
+      }
       await deps.send(
         chatId,
-        "Unauthorized. This bot is restricted to administrators.",
+        "Administrator access granted. Open the admin panel:",
+        {
+          inline_keyboard: [
+            [{ text: "Open Admin Panel", web_app: { url: deps.miniAppUrl } }],
+          ],
+        },
       );
       return "processed";
     }
 
-    await deps.send(
-      chatId,
-      "Administrator access granted. Open the admin panel:",
-      {
-        inline_keyboard: [
-          [{ text: "Open Admin Panel", web_app: { url: deps.miniAppUrl } }],
-        ],
-      },
-    );
-    return "processed";
+    if (deps.command) {
+      // Unauthorized admins get silence — the bot's existence is not
+      // advertised to whoever pokes it with a random command.
+      if (!authorized) return "ignored";
+      const reply = await deps.command(name, rest.join(" "));
+      await deps.send(
+        chatId,
+        reply ?? "Unknown command. Try /start, /schedule, /bookings.",
+      );
+      return "processed";
+    }
+
+    // No command layer configured (tests, older worker): ignore silently.
+    return "ignored";
   };
 }

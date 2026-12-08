@@ -1,10 +1,10 @@
 # SAQR Platform — Implementation Status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Current milestone
 
-**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (backend + frontend, 132/132 tests, build green). **Milestone 7** next (consultations). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
+**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (132/132 tests, build green, commit `f2b5df9`). **Milestone 7 — consultations** implemented locally (147/147 tests, build green). **Milestone 8** next (student dashboard). XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
 
 ## Completed
 
@@ -205,6 +205,30 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 **Evidence level: locally implemented + locally tested.** NOT sandbox-tested, NOT live-tested. Google Meet/Calendar remain manual (admin-pasted links) until credentials are provided.
 
+### Milestone 7 — Consultations & Booking (2026-12-08)
+
+**Core design:** three new tables in migration `0006_consultations` — `consultation_types` (AR/EN titles + descriptions, `durationMinutes` 15–480, `priceMinor`, `depositMinor ≤ price`, `cancellationHours` 0–720, draft/published), `consultation_slots` (`typeId` + `startsAt`, open/blocked, unique per type+time) and `consultation_bookings` (policy snapshots copied from the type at booking time, `dueNowMinor + balanceMinor = priceMinor` CHECK, status `pending_payment → confirmed → completed | cancelled | no_show`).
+
+**Orders XOR:** `orders.courseId`/`courseSlug` became nullable and a new `consultationBookingId` FK was added with a `orders_target_xor` CHECK — exactly one target per order. Booking orders carry NO `order_items` (that table stays course-only); the snapshotted consultation titles live in `courseTitleAr/En` so the existing checkout, refund and notification flows work unchanged.
+
+**Money rule:** `dueNow = deposit > 0 ? deposit : price`; `balance = price − dueNow`. `dueNow = 0` confirms the booking immediately with no order at all. Otherwise `createBookingOrder(Tx)` creates a 60-minute OPEN order (reuses an OPEN order of the same amount, voids and recreates on a different amount; no coupons). Payment rides the M5 pipeline: webhook/manual approval → `markOrderPaid` → deposit confirms the booking, a balance-shaped order sets `balancePaidAt`. A stale deposit order can never settle the balance (amount must equal `balanceMinor`), a cancelled/no-show booking is never resurrected, and consultation payments never create an enrollment.
+
+**Slot occupancy is COMPUTED** from live bookings — confirmed always holds, pending holds only while an OPEN order backs it — so a stale pending booking cannot permanently block a slot (the partial unique index was deliberately dropped for this reason). Every writer takes a `FOR UPDATE` lock on the slot row first, so two concurrent bookings of the same slot serialize and the loser gets an honest `slot_taken`.
+
+**Cancellation:** students cancel free until `startsAt − cancellationHours` (snapshot), the owner may cancel any booking that has not started; both void the OPEN order in the same transaction so a late checkout can't resurrect it. Paid deposit/balance orders are returned as `refundableOrderIds` and refund through the existing M5 refund flow (the enrollment revocation is now guarded by `order.courseId`, so booking refunds are a safe no-op there). Owner-only transitions: confirm (comp/offline — voids the pending checkout), complete (session delivered → balance becomes payable), no-show (deposit forfeited, checkout voided).
+
+**Notifications:** booking confirmation (student email + owner Telegram), 24-hour reminder with dedupe `booking-reminder:<id>`, cancellation notice — all dispatched by the same in-process 60 s timer as live-session reminders. Payment emails now branch on `order.consultationBookingId` (a booking payment is never described as "lifetime access").
+
+**Google Calendar:** `calendarEventId` column exists and `maybeCreateCalendarEvent` is an honest no-op until `GOOGLE_CALENDAR_ID` / `GOOGLE_SERVICE_ACCOUNT_KEY` are provided — nothing is faked.
+
+**Telegram schedule management:** the bot handler now dispatches authorized admin commands (`/schedule`, `/bookings`, `/cancel|/complete|/noshow <8-char-id>`) through an injected callback; unauthorized senders get silence (no existence leak). Slot creation stays in the Mini App (forms beat typing ISO timestamps in chat); all command mutations go through the same lib functions as the admin API.
+
+**Frontend:** real `/consultations` catalog (price, duration, deposit, live slot count, cancellation note), `/consultations/:slug` detail with slot picker → XPay redirect (503 `xpay_not_configured` falls back to the manual-payment checkout page), dashboard consultations section (status, balance, pay-balance, cancel, refund link), Mini App `AdminConsultations` (types CRUD + publish, slot open/block/unblock/delete, booking lifecycle with owner-only actions), admin dashboard card, AR/EN strings throughout.
+
+**Tests: 147/147 passing** (15 new in `src/routes/m7.test.ts`: catalog visibility + availability, past/blocked slot hiding, free booking occupying the slot + `/mine`, deposit booking shaped as a booking order → webhook confirmation with no enrollment, stale deposit order never settling the balance, balance settlement + `nothing_due`, cancellation window before/after, owner cancellation returning refundable orders, admin type/slot lifecycle incl. duplicate slot and delete guards, supervisor vs owner permissions, reminder dedupe, Telegram commands against real state, handler delegation). Typecheck, production build and secret scan green.
+
+**Evidence level: locally implemented + locally tested.** NOT sandbox-tested (no XPay credentials), NOT live-tested. Google Calendar is a no-op until credentials are provided; booking payments have never moved real money.
+
 
 
 - [x] M0: secret removed, scanning + env validation, typecheck + build, committed
@@ -215,6 +239,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - [x] M4: R2 direct uploads + multipart, FFmpeg/HLS worker (single-job), playback tokens, public course pages, admin upload UI, 93 tests
 - [x] M5: playback session↔token binding (Section 3), student auth, financial schema + migration, checkout/coupons/manual/refunds, XPay adapter + webhook security, owner-only finance console, 123 tests
 - [x] M6: live programs (kind=live), computed seat capacity + registration windows, free + paid registration through the M5 pipeline, session schedule CRUD, enrollment-gated Meet/recording links, reminders, Mini App live settings + seat revocation, 132 tests
+- [x] M7: consultation types/slots/bookings (migration 0006), booking orders through the M5 pipeline (deposit + balance), computed slot occupancy with row locks, cancellation windows, owner-only lifecycle, Telegram schedule commands, 147 tests
 - [ ] M5: XPay sandbox test + merchant approval — **blocked on owner** (sandbox keys, then merchant onboarding; wallet settlement must be confirmed before any live payment)
 - [ ] M5: Resend live delivery — **blocked on owner** (API key + verified `saqr7.tech` sending domain)
 - [ ] M5: R2 payment proofs live — **blocked on owner** (same R2 token as M4, see `docs/cloudflare-r2-setup.md`)
@@ -224,7 +249,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 ## Next milestone
 
-**Milestone 7** — consultations (consultation types, availability, booking, configurable duration/deposits, remaining balances, cancellation rules, notifications, Google Calendar; schedule management via Telegram). Google Calendar credentials are requested only when that integration is reached.
+**Milestone 8** — student dashboard: purchased courses, progress, last watched lesson, live registrations, consultations, payments, invoices, files, profile, password, support tickets. Admin stays Telegram Bot + Mini App (no separate web admin).
 
 ## Technical blockers
 
@@ -240,8 +265,10 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - `a2bb39f` Milestone 2: Telegram admin — identity, auth API, session cookies, Mini App shell, bot worker, 37 tests
 - `0e664d7` Milestone 3: course content management — schema, admin API, publish lifecycle, Mini App editor UI, M2 hardening, 60 tests
 - Milestone 4: Cloudflare R2 video infrastructure — direct uploads, FFmpeg/HLS worker, playback tokens, public course pages, upload UI, 93 tests
-- Milestone 5: authentication, payments & enrollment — playback session binding, student auth, financial schema, checkout/XPay/webhook, owner-only finance console, 123 tests (this commit)
+- Milestone 5: authentication, payments & enrollment — playback session binding, student auth, financial schema, checkout/XPay/webhook, owner-only finance console, 123 tests
+- `f2b5df9` Milestone 6: live training — kind=live programs, computed seats + registration windows, session schedule, gated Meet/recording links, reminders, Mini App live settings, 132 tests
+- Milestone 7: consultations & booking — types/slots/bookings, booking orders through the M5 pipeline, cancellation windows, Telegram schedule commands, 147 tests (this commit)
 
 ## Next concrete action
 
-Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M7.
+Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with M8 (student dashboard) and M9 (website content).

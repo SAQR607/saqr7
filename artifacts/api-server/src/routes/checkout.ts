@@ -70,7 +70,12 @@ router.post("/session", async (req, res) => {
 
   const { order, discountMinor } = result;
 
-  if (!xpayConfigured()) {
+  const start = await startOrderCheckout({
+    order,
+    user,
+    locale: parsed.data.locale,
+  });
+  if (start.kind === "unconfigured") {
     // Honest degradation: no keys yet => no fake payment page. Manual payment
     // (wallet/InstaPay with evidence) still works.
     return res.status(503).json({
@@ -79,6 +84,34 @@ router.post("/session", async (req, res) => {
       manualAvailable: true,
     });
   }
+  if (start.kind === "failed") {
+    return res.status(502).json({ error: start.error, order: publicOrder(order) });
+  }
+
+  return res.json({
+    order: publicOrder(order),
+    discountMinor,
+    checkout: { url: start.url, sessionId: start.sessionId },
+    publishableKey: start.publishableKey,
+  });
+});
+
+/**
+ * Shared XPay session start for any order (course checkout M5, consultation
+ * deposits/balances M7): one attempt row, hosted session, order → processing.
+ */
+export type CheckoutStart =
+  | { kind: "unconfigured" }
+  | { kind: "failed"; error: string }
+  | { kind: "redirect"; url: string; sessionId: string; publishableKey: string | null };
+
+export async function startOrderCheckout(input: {
+  order: typeof orders.$inferSelect;
+  user: { id: string; email: string | null; fullName: string };
+  locale: "ar" | "en";
+}): Promise<CheckoutStart> {
+  const { order, user, locale } = input;
+  if (!xpayConfigured()) return { kind: "unconfigured" };
 
   // One attempt row per checkout call; the XPay session is tied to it.
   const [attempt] = await getDb()
@@ -95,18 +128,17 @@ router.post("/session", async (req, res) => {
   const base = (env.PUBLIC_BASE_URL ?? "http://localhost:4173").replace(/\/+$/, "");
   const created = await createCheckoutSession({
     amountMinor: order.totalMinor,
-    courseTitle: order.courseTitleEn ?? order.courseTitleAr ?? order.courseSlug,
+    courseTitle:
+      order.courseTitleEn ?? order.courseTitleAr ?? order.courseSlug ?? "SAQR order",
     orderId: order.id,
     attemptId: attempt.id,
     customer: { email: user.email!, name: user.fullName },
     externalCustomerId: user.id,
     returnBaseUrl: base,
-    locale: parsed.data.locale,
+    locale,
   });
 
-  if (!created.ok) {
-    return res.status(502).json({ error: created.error, order: publicOrder(order) });
-  }
+  if (!created.ok) return { kind: "failed", error: created.error };
 
   await getDb()
     .update(paymentAttempts)
@@ -122,13 +154,13 @@ router.post("/session", async (req, res) => {
     .set({ status: "processing", updatedAt: new Date() })
     .where(and(eq(orders.id, order.id), eq(orders.status, "awaiting_payment")));
 
-  return res.json({
-    order: publicOrder(order),
-    discountMinor,
-    checkout: { url: created.data.url, sessionId: created.data.sessionId },
+  return {
+    kind: "redirect",
+    url: created.data.url,
+    sessionId: created.data.sessionId,
     publishableKey: env.XPAY_PUBLISHABLE_KEY ?? null,
-  });
-});
+  };
+}
 
 const orderIdParam = z.object({ orderId: uuid });
 

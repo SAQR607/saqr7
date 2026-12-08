@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { env } from "./config/env";
 import { checkSessionReminders } from "./lib/live";
+import { checkBookingReminders } from "./lib/consultations";
 
 // Importing config/env validates the whole environment at boot and throws
 // with the list of invalid keys before any socket is opened.
@@ -23,5 +24,8 @@ app.listen(env.PORT, (err) => {
 setInterval(() => {
   void checkSessionReminders().catch((err: unknown) => {
     logger.warn({ err }, "session reminder tick failed");
+  });
+  void checkBookingReminders().catch((err: unknown) => {
+    logger.warn({ err }, "booking reminder tick failed");
   });
 }, 60_000).unref();

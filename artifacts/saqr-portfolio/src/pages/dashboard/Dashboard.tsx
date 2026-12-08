@@ -7,11 +7,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, LogOut } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
+import type { Translations } from "@/i18n";
 
 type Order = {
   id: string;
   status: string;
-  courseSlug: string;
+  courseSlug: string | null; // null for consultation orders (M7)
   courseTitleAr: string | null;
   courseTitleEn: string | null;
   totalMinor: number;
@@ -28,10 +29,37 @@ type LiveRegistration = {
   nextSession: { title: string; startsAt: string } | null;
 };
 
+type Booking = {
+  id: string;
+  typeSlug: string;
+  titleAr: string;
+  titleEn: string;
+  startsAt: string;
+  endsAt: string;
+  status: string;
+  priceMinor: number;
+  dueNowMinor: number;
+  balanceMinor: number;
+  balancePaidAt: string | null;
+  cancellationHours: number;
+  cancelledAt: string | null;
+  refundableOrderIds: string[];
+};
+
+function translateBookingError(err: ApiError, t: Translations): string {
+  const c = t.consultations;
+  if (err.status === 409) {
+    if (err.message === "cancellation_window_closed") return c.windowClosed;
+    if (err.message === "not_cancellable") return c.notCancellable;
+    if (err.message === "already_started") return c.alreadyStarted;
+    if (err.message === "nothing_due") return c.nothingDue;
+  }
+  return t.auth.errorGeneric;
+}
 /**
  * Student dashboard. M5 scope: sign-in state + own orders (authoritative
- * server state). M6 adds live registrations. Progress, invoices and tickets
- * arrive with M8.
+ * server state). M6 adds live registrations, M7 adds consultations.
+ * Progress, invoices and tickets arrive with M8.
  */
 export default function Dashboard() {
   const { t, lang } = useLanguage();
@@ -39,7 +67,14 @@ export default function Dashboard() {
 
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [registrations, setRegistrations] = useState<LiveRegistration[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const loadBookings = () => {
+    api<{ bookings: Booking[] }>("/api/consultations/mine")
+      .then((d) => setBookings(d.bookings))
+      .catch(() => undefined); // secondary list — never blocks the dashboard
+  };
 
   useEffect(() => {
     api<{ orders: Order[] }>("/api/checkout")
@@ -52,7 +87,39 @@ export default function Dashboard() {
     api<{ registrations: LiveRegistration[] }>("/api/live/mine")
       .then((d) => setRegistrations(d.registrations))
       .catch(() => undefined); // secondary list — never blocks the dashboard
+    loadBookings();
   }, [navigate, t]);
+
+  /** Settle the remaining balance through the standard checkout. */
+  const payBalance = async (bookingId: string) => {
+    try {
+      const data = await api<{ checkout: { url: string } | null; order?: { id: string } }>(
+        `/api/consultations/bookings/${bookingId}/pay-balance`,
+        { method: "POST", body: {} },
+      );
+      if (data.checkout) window.location.assign(data.checkout.url);
+      else if (data.order) navigate(`/checkout/${data.order.id}`); // manual payment fallback
+      else loadBookings();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) navigate("/login?next=/dashboard");
+      else if (err instanceof ApiError && err.status === 409) loadBookings(); // nothing_due/stale
+      else setError(t.auth.errorGeneric);
+    }
+  };
+
+  const cancelBooking = async (bookingId: string) => {
+    if (!confirm(t.consultations.cancelConfirm)) return;
+    try {
+      await api(`/api/consultations/bookings/${bookingId}/cancel`, {
+        method: "POST",
+        body: {},
+      });
+      loadBookings();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) navigate("/login?next=/dashboard");
+      else setError(err instanceof ApiError ? translateBookingError(err, t) : t.auth.errorGeneric);
+    }
+  };
 
   const logout = async () => {
     await api("/api/auth/logout", { method: "POST" }).catch(() => undefined);
@@ -132,6 +199,78 @@ export default function Dashboard() {
           </section>
         )}
 
+        {/* Consultations (M7) */}
+        {bookings.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">{t.consultations.myBookings}</h2>
+              <Link href="/consultations" className="text-sm text-primary hover:underline">
+                {t.consultations.allTypes}
+              </Link>
+            </div>
+            {bookings.map((b) => {
+              const locale = lang === "ar" ? "ar-EG" : "en-US";
+              const canCancel = b.status === "pending_payment" || b.status === "confirmed";
+              const owesBalance =
+                b.balanceMinor > 0 && !b.balancePaidAt && (b.status === "confirmed" || b.status === "completed");
+              return (
+                <Card key={b.id}>
+                  <CardContent className="pt-6 flex flex-wrap items-center gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-sm truncate">
+                        {lang === "ar" ? b.titleAr : b.titleEn}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(b.startsAt).toLocaleString(locale)}
+                        {b.status === "confirmed" && ` · ${b.cancellationHours}h ${lang === "ar" ? "إلغاء مجاني" : "free cancellation"}`}
+                      </p>
+                    </div>
+                    <Badge
+                      variant={
+                        b.status === "cancelled" || b.status === "no_show"
+                          ? "outline"
+                          : b.status === "pending_payment"
+                            ? "secondary"
+                            : "default"
+                      }
+                    >
+                      {t.consultations.status[b.status as keyof typeof t.consultations.status] ??
+                        b.status}
+                    </Badge>
+                    {owesBalance && (
+                      <span className="text-sm font-semibold">
+                        {t.consultations.balance}:{" "}
+                        {(b.balanceMinor / 100).toLocaleString(locale)} {t.consultations.egp}
+                      </span>
+                    )}
+                    {b.refundableOrderIds.length > 0 && (
+                      <Link href={`/checkout/${b.refundableOrderIds[0]}`}>
+                        <Button size="sm" variant="outline">
+                          {t.consultations.refund}
+                        </Button>
+                      </Link>
+                    )}
+                    {owesBalance && (
+                      <Button size="sm" onClick={() => void payBalance(b.id)}>
+                        {t.consultations.payBalance}
+                      </Button>
+                    )}
+                    {canCancel && (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => void cancelBooking(b.id)}
+                      >
+                        {t.consultations.cancel}
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </section>
+        )}
+
         {orders?.length === 0 && (
           <div className="text-center space-y-4 py-8">
             <p className="text-muted-foreground">
@@ -170,7 +309,7 @@ export default function Dashboard() {
                       {lang === "ar" ? "التفاصيل" : "Details"}
                     </Button>
                   </Link>
-                  {o.status === "paid" && (
+                  {o.status === "paid" && o.courseSlug && (
                     <Link href={`/courses/${o.courseSlug}`}>
                       <Button size="sm">
                         {lang === "ar" ? "افتح الدورة" : "Open course"}
