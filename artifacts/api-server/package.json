@@ -8,6 +8,7 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "bot": "node --enable-source-maps ./dist/bot/worker.mjs",
+    "migrate": "node --import tsx ./src/db/migrate.ts",
     "bot:dev": "node --import tsx ./src/bot/worker.ts",
     "video": "node --enable-source-maps ./dist/worker/video-worker.mjs",
     "video:dev": "node --import tsx ./src/worker/video-worker.ts",
