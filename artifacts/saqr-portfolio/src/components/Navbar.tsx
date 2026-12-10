@@ -7,6 +7,42 @@ import { useLanguage } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import logoImg from "@assets/ChatGPT_Image_Apr_26,_2026,_01_49_42_AM_1782822582781.png";
 
+/**
+ * Site navigation — two clear journeys, no crowded mega-menus:
+ *  LEARN  (courses / live training / blog)
+ *  WORK   (services / consultations / projects)
+ * plus About, contact, language, theme and sign-in.
+ */
+const groups = (lang: "ar" | "en") => [
+  {
+    key: "learn",
+    title: lang === "ar" ? "التعلّم" : "Learn",
+    links: [
+      { to: "/courses", label: lang === "ar" ? "الدورات" : "Courses" },
+      { to: "/live-training", label: lang === "ar" ? "التدريب المباشر" : "Live Training" },
+      { to: "/blog", label: lang === "ar" ? "المدونة" : "Blog" },
+    ],
+  },
+  {
+    key: "work",
+    title: lang === "ar" ? "الخدمات" : "Work",
+    links: [
+      { to: "/services", label: lang === "ar" ? "الخدمات التقنية" : "Services" },
+      { to: "/consultations", label: lang === "ar" ? "الاستشارات" : "Consultations" },
+      { to: "/projects", label: lang === "ar" ? "المشاريع" : "Projects" },
+    ],
+  },
+  {
+    key: "about",
+    title: lang === "ar" ? "الشركة" : "About",
+    links: [
+      { to: "/about", label: lang === "ar" ? "من أنا" : "About" },
+      { to: "/contact", label: lang === "ar" ? "تواصل" : "Contact" },
+      { to: "/login", label: lang === "ar" ? "دخول الطلاب" : "Student sign in" },
+    ],
+  },
+];
+
 export default function Navbar() {
   const { lang, setLang, t } = useLanguage();
   const { theme, setTheme, resolvedTheme } = useTheme();
@@ -43,18 +79,7 @@ export default function Navbar() {
     setIsMobileMenuOpen(false);
   }, [location]);
 
-  const navLinks = [
-    { to: "/", label: t.nav.home },
-    { to: "/courses", label: lang === "ar" ? "الدورات" : "Courses" },
-    { to: "/live-training", label: lang === "ar" ? "التدريب المباشر" : "Live Training" },
-    { to: "/consultations", label: lang === "ar" ? "الاستشارات" : "Consultations" },
-    { to: "/services", label: t.nav.services },
-    { to: "/projects", label: lang === "ar" ? "المشاريع" : "Projects" },
-    { to: "/blog", label: lang === "ar" ? "المدونة" : "Blog" },
-    { to: "/contact", label: t.nav.contact },
-    { to: "/login", label: lang === "ar" ? "دخول" : "Sign in" },
-  ];
-
+  const flat = groups(lang).flatMap((g) => g.links);
   const isDark = mounted && (resolvedTheme ?? theme) === "dark";
 
   return (
@@ -68,19 +93,21 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Brand — logo + wordmark */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="h-9 w-9 rounded-lg overflow-hidden">
+            <div className="h-9 w-9 rounded overflow-hidden">
               <img
                 src={logoImg}
                 alt="SAQR Logo"
                 className="h-full w-full object-contain"
               />
             </div>
-            <span className="font-bold text-lg tracking-widest text-gradient uppercase">SAQR</span>
+            <span className="font-bold text-lg tracking-widest text-gradient uppercase font-display">
+              SAQR
+            </span>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-5">
-            {navLinks.map((link) => (
+          {/* Desktop nav — flat, grouped visually by spacing */}
+          <nav className="hidden lg:flex items-center gap-5" aria-label="Primary">
+            {flat.slice(0, 6).map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
@@ -110,9 +137,11 @@ export default function Navbar() {
             <Button
               asChild
               size="sm"
-              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-sm px-5 font-semibold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm px-4 font-semibold u-btn"
             >
-              <Link to="/contact">{t.nav.hireMe}</Link>
+              <Link to="/consultations">
+                {lang === "ar" ? "ابدأ مشروعك" : "Start a project"}
+              </Link>
             </Button>
           </div>
 
@@ -133,14 +162,21 @@ export default function Navbar() {
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="h-8 w-8">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="h-8 w-8"
+              aria-expanded={isMobileMenuOpen}
+              aria-label="Menu"
+            >
               {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu — grouped by journey */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -150,20 +186,32 @@ export default function Navbar() {
             className="lg:hidden overflow-hidden navbar-surface"
             data-scrolled="true"
           >
-            <div className="px-4 py-4 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="block px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
-                >
-                  {link.label}
-                </Link>
+            <div className="px-4 py-4 space-y-5">
+              {groups(lang).map((group) => (
+                <div key={group.key}>
+                  <div className="u-label px-3 mb-1.5">{group.title}</div>
+                  <div className="space-y-0.5">
+                    {group.links.map((link) => (
+                      <Link
+                        key={link.to}
+                        to={link.to}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors u-btn"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
               <div className="pt-3 border-t border-foreground/5">
-                <Button asChild className="w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
-                  <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>{t.nav.hireMe}</Link>
+                <Button
+                  asChild
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold u-btn"
+                >
+                  <Link to="/consultations" onClick={() => setIsMobileMenuOpen(false)}>
+                    {lang === "ar" ? "ابدأ مشروعك" : "Start a project"}
+                  </Link>
                 </Button>
               </div>
             </div>

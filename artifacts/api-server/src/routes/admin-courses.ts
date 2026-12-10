@@ -43,7 +43,15 @@ const uuid = z.string().uuid();
 const localeSchema = z.object({
   title: z.string().trim().min(1).max(200),
   description: z.string().max(10_000).default(""),
+  // Purchase-journey copy — newline-separated lines (see schema comment).
+  audience: z.string().max(10_000).default(""),
+  outcomes: z.string().max(10_000).default(""),
+  requirements: z.string().max(10_000).default(""),
+  materials: z.string().max(10_000).default(""),
 });
+
+/** Every non-title translation field, for partial-patch merging. */
+const localeExtra = ["description", "audience", "outcomes", "requirements", "materials"] as const;
 
 const slugSchema = z
   .string()
@@ -411,9 +419,10 @@ router.patch("/:id", requirePermission("courses:write"), async (req, res) => {
 
     for (const locale of ["ar", "en"] as const) {
       const t = translations?.[locale];
-      if (!t || (t.title === undefined && t.description === undefined)) continue;
-      // Merge with the existing row so a partial patch (title OR description
-      // only) can never blank the field it did not send.
+      const anyField = t && (t.title !== undefined || localeExtra.some((f) => t[f] !== undefined));
+      if (!anyField || !t) continue;
+      // Merge with the existing row so a partial patch (title OR any copy
+      // field only) can never blank the field it did not send.
       const current = await tx.query.courseTranslations.findFirst({
         where: and(
           eq(courseTranslations.courseId, id.data),
@@ -422,19 +431,22 @@ router.patch("/:id", requirePermission("courses:write"), async (req, res) => {
       });
       const title = t.title ?? current?.title;
       if (title === undefined) continue; // nothing to write yet (create fills it)
+      const merged = Object.fromEntries(
+        localeExtra.map((f) => [f, t[f] ?? current?.[f] ?? ""]),
+      );
       await tx
         .insert(courseTranslations)
         .values({
           courseId: id.data,
           locale,
           title,
-          description: t.description ?? current?.description ?? "",
+          ...merged,
         })
         .onConflictDoUpdate({
           target: [courseTranslations.courseId, courseTranslations.locale],
           set: {
             title,
-            description: t.description ?? current?.description ?? "",
+            ...merged,
           },
         });
     }

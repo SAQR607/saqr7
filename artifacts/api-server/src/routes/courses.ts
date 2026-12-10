@@ -79,7 +79,17 @@ router.get("/:slug", async (req, res) => {
       thumbnailKey: course.thumbnailKey,
       publishedAt: course.publishedAt,
       translations: Object.fromEntries(
-        translations.map((t) => [t.locale, { title: t.title, description: t.description }]),
+        translations.map((t) => [
+          t.locale,
+          {
+            title: t.title,
+            description: t.description,
+            audience: t.audience,
+            outcomes: t.outcomes,
+            requirements: t.requirements,
+            materials: t.materials,
+          },
+        ]),
       ),
       sections: sections.map((s) => ({
         title: s.title,

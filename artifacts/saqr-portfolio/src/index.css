@@ -57,6 +57,7 @@
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
   --font-sans: var(--app-font-sans);
+  --font-display: var(--app-font-display);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
 
@@ -80,76 +81,76 @@
 }
 
 /* ============================================================================
-   LIGHT THEME (default)
-   Navy text + gold accent on a clean near-white canvas.
+   LIGHT THEME (default) — warm paper canvas, navy ink, gold accent.
    ========================================================================= */
 :root {
   color-scheme: light;
 
-  --app-font-sans: 'Inter', sans-serif;
+  --app-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --app-font-display: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
   --app-font-serif: Georgia, serif;
-  --app-font-mono: 'JetBrains Mono', 'Fira Code', Menlo, monospace;
-  --radius: .5rem;
+  --app-font-mono: 'IBM Plex Mono', Menlo, monospace;
+  --radius: .375rem;
 
-  --background: 210 40% 99%;
-  --foreground: 222 47% 12%;
+  --background: 40 33% 98%;
+  --foreground: 222 42% 12%;
 
-  --border: 218 25% 88%;
-  --input: 218 25% 86%;
-  --ring: 43 84% 40%;
+  --border: 40 20% 88%;
+  --input: 40 20% 86%;
+  --ring: 43 84% 38%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 12%;
-  --card-border: 218 25% 88%;
+  --card-foreground: 222 42% 12%;
+  --card-border: 40 20% 88%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 12%;
-  --popover-border: 218 25% 88%;
+  --popover-foreground: 222 42% 12%;
+  --popover-border: 40 20% 88%;
 
-  --primary: 43 84% 40%;
+  --primary: 43 84% 36%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 43 84% 33%;
+  --primary-border: 43 84% 30%;
 
-  --secondary: 35 78% 42%;
-  --secondary-foreground: 0 0% 100%;
-  --secondary-border: 35 78% 35%;
+  --secondary: 222 30% 93%;
+  --secondary-foreground: 222 42% 14%;
+  --secondary-border: 40 20% 84%;
 
-  --muted: 218 30% 95%;
-  --muted-foreground: 218 16% 38%;
-  --muted-border: 218 25% 86%;
+  --muted: 40 25% 94%;
+  --muted-foreground: 222 14% 42%;
+  --muted-border: 40 20% 87%;
 
-  --accent: 239 84% 60%;
-  --accent-foreground: 0 0% 100%;
-  --accent-border: 239 84% 52%;
+  --accent: 43 70% 92%;
+  --accent-foreground: 43 84% 26%;
+  --accent-border: 43 60% 80%;
 
   --destructive: 0 62.8% 42%;
   --destructive-foreground: 0 0% 100%;
   --destructive-border: 0 62.8% 35%;
 
   --chart-1: 43 84% 44%;
-  --chart-2: 35 78% 42%;
-  --chart-3: 239 84% 60%;
+  --chart-2: 222 30% 55%;
+  --chart-3: 43 60% 50%;
   --chart-4: 160 50% 35%;
   --chart-5: 28 88% 45%;
 
   --sidebar: 0 0% 100%;
-  --sidebar-foreground: 222 47% 12%;
-  --sidebar-border: 218 25% 88%;
-  --sidebar-primary: 43 84% 40%;
+  --sidebar-foreground: 222 42% 12%;
+  --sidebar-border: 40 20% 88%;
+  --sidebar-primary: 43 84% 36%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 218 30% 95%;
-  --sidebar-accent-foreground: 222 47% 12%;
-  --sidebar-ring: 43 84% 40%;
+  --sidebar-accent: 40 25% 94%;
+  --sidebar-accent-foreground: 222 42% 12%;
+  --sidebar-ring: 43 84% 36%;
 
   /* Surfaces */
-  --glass-bg: rgba(255, 255, 255, 0.92);
-  --glass-border: rgba(15, 23, 42, 0.1);
-  --glass-shadow: 0 2px 16px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-bg: rgba(255, 253, 249, 0.94);
+  --glass-border: rgba(20, 30, 56, 0.1);
+  --glass-shadow: 0 2px 16px rgba(20, 30, 56, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 
-  --nav-bg: rgba(255, 255, 255, 0.72);
-  --nav-bg-scrolled: rgba(255, 255, 255, 0.93);
-  --nav-border: rgba(15, 23, 42, 0.08);
-  --nav-shadow: rgba(15, 23, 42, 0.08);
+  --nav-bg: rgba(250, 248, 244, 0.78);
+  --nav-bg-scrolled: rgba(250, 248, 244, 0.95);
+  --nav-border: rgba(20, 30, 56, 0.1);
+  --nav-shadow: rgba(20, 30, 56, 0.08);
 }
 
 /* ============================================================================
@@ -158,7 +159,9 @@
 .dark {
   color-scheme: dark;
 
-  --background: 222 47% 4%;
+  --app-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+
+  --background: 222 45% 5%;
   --foreground: 213 31% 95%;
 
   --border: 218 32% 13%;
@@ -177,25 +180,25 @@
   --primary-foreground: 220 40% 8%;
   --primary-border: 43 84% 38%;
 
-  --secondary: 35 78% 42%;
-  --secondary-foreground: 220 40% 8%;
-  --secondary-border: 35 78% 32%;
+  --secondary: 222 32% 14%;
+  --secondary-foreground: 213 31% 95%;
+  --secondary-border: 222 32% 18%;
 
   --muted: 218 32% 11%;
-  --muted-foreground: 215 20% 52%;
+  --muted-foreground: 215 20% 55%;
   --muted-border: 218 32% 15%;
 
-  --accent: 239 84% 67%;
-  --accent-foreground: 0 0% 100%;
-  --accent-border: 239 84% 57%;
+  --accent: 43 45% 18%;
+  --accent-foreground: 43 90% 70%;
+  --accent-border: 43 40% 26%;
 
   --destructive: 0 62.8% 38%;
   --destructive-foreground: 0 0% 100%;
   --destructive-border: 0 62.8% 28%;
 
   --chart-1: 43 84% 48%;
-  --chart-2: 35 78% 42%;
-  --chart-3: 239 84% 67%;
+  --chart-2: 215 30% 55%;
+  --chart-3: 43 60% 55%;
   --chart-4: 160 50% 42%;
   --chart-5: 28 88% 52%;
 
@@ -219,8 +222,11 @@
   --nav-shadow: rgba(0, 0, 0, 0.5);
 }
 
+/* Arabic uses the IBM Plex Arabic family everywhere (Latin glyphs included). */
 html[dir="rtl"] {
-  --app-font-sans: 'Cairo', sans-serif;
+  --app-font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+  --app-font-display: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+  --app-font-mono: 'IBM Plex Mono', Menlo, monospace;
 }
 
 @layer base {
@@ -230,11 +236,29 @@ html[dir="rtl"] {
 
   body {
     @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary;
+    line-height: 1.6;
   }
 
   html {
     scroll-behavior: smooth;
   }
+
+  /* Display face for headings — Latin only; Arabic routes override above. */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--app-font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3,
+  html[dir="rtl"] h4, html[dir="rtl"] h5, html[dir="rtl"] h6 {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  p { text-wrap: pretty; }
 
   /* Defer paint for off-screen sections — large performance win */
   section {
@@ -280,6 +304,64 @@ html[dir="rtl"] {
     linear-gradient(rgba(212, 163, 24, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(212, 163, 24, 0.035) 1px, transparent 1px);
   background-size: 72px 72px;
+}
+
+/* ── Editorial system primitives ─────────────────────────────────────────── */
+
+/* Mono micro-label — the recurring section marker across the site. */
+.u-label {
+  font-family: var(--app-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: hsl(var(--primary));
+}
+html[dir="rtl"] .u-label {
+  letter-spacing: 0.06em;
+  font-family: var(--app-font-sans);
+}
+
+/* Hero / page headline scale */
+.u-display {
+  font-family: var(--app-font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+}
+html[dir="rtl"] .u-display {
+  letter-spacing: 0;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.u-h2 {
+  font-family: var(--app-font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+html[dir="rtl"] .u-h2 {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+/* Standard section rhythm */
+.u-section {
+  padding-top: clamp(3.5rem, 8vw, 6.5rem);
+  padding-bottom: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+/* Hairline top rule used between sections */
+.u-rule {
+  border-top: 1px solid hsl(var(--border));
+}
+
+/* Square-ish emphasis button feel (pairs with the 6px radius) */
+.u-btn {
+  border-radius: var(--radius);
 }
 
 /* Respect the OS-level motion preference everywhere */

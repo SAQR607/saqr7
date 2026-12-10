@@ -176,6 +176,59 @@ test("patching one locale leaves the other locale intact", async () => {
   assert.equal(ar?.title, "دورة الاختبار", "AR title must survive an EN-only patch");
 });
 
+test("purchase-journey copy round-trips and survives partial patches", async () => {
+  const id = await createCourse({ slug: "copy-course" });
+  const res = await req("PATCH", `/api/admin/courses/${id}`, {
+    translations: {
+      en: {
+        audience: "Beginners\nCareer switchers",
+        outcomes: "Build a REST API",
+        requirements: "Basic Python",
+        materials: "Lifetime access",
+      },
+    },
+  });
+  assert.equal(res.status, 200, JSON.stringify(await res.json()));
+
+  // A title-only patch must NOT blank the copy fields (merge semantics).
+  const titleOnly = await req("PATCH", `/api/admin/courses/${id}`, {
+    translations: { en: { title: "Copy Course" } },
+  });
+  assert.equal(titleOnly.status, 200);
+
+  const detail = (await (
+    await req("GET", `/api/admin/courses/${id}`)
+  ).json()) as {
+    course: {
+      translations: Array<{
+        locale: string;
+        title: string;
+        audience?: string;
+        outcomes?: string;
+      }>;
+    };
+  };
+  const en = detail.course.translations.find((t) => t.locale === "en");
+  assert.equal(en?.title, "Copy Course");
+  assert.equal(en?.audience, "Beginners\nCareer switchers");
+  assert.equal(en?.outcomes, "Build a REST API");
+
+  // Public detail exposes the copy too (published course only).
+  const sec = (await (
+    await req("POST", `/api/admin/courses/${id}/sections`, { title: "S1" })
+  ).json()) as { section: { id: string } };
+  await req("POST", `/api/admin/courses/${id}/sections/${sec.section.id}/lessons`, {
+    title: "L1",
+    type: "text",
+  });
+  assert.equal((await req("POST", `/api/admin/courses/${id}/publish`)).status, 200);
+  const pub = (await (await fetch(`${server.url}/api/courses/copy-course`)).json()) as {
+    course: { translations: Record<string, { audience?: string; requirements?: string }> };
+  };
+  assert.equal(pub.course.translations.en?.audience, "Beginners\nCareer switchers");
+  assert.equal(pub.course.translations.en?.requirements, "Basic Python");
+});
+
 // ── Sections & lesson ordering ───────────────────────────────────────────────
 
 test("sections and lessons append in order; reorder persists", async () => {

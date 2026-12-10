@@ -108,6 +108,13 @@ export const courseTranslations = pgTable(
     locale: courseLocaleEnum("locale").notNull(),
     title: varchar("title", { length: 200 }).notNull(),
     description: text("description").notNull().default(""),
+    // Purchase-journey copy (redesign): newline-separated lines each, so a
+    // buyer sees audience, outcomes, requirements and included materials
+    // before paying. Empty = not authored yet (rendered as absent, never faked).
+    audience: text("audience").notNull().default(""),
+    outcomes: text("outcomes").notNull().default(""),
+    requirements: text("requirements").notNull().default(""),
+    materials: text("materials").notNull().default(""),
   },
   (t) => [
     uniqueIndex("course_translations_course_locale_uq").on(

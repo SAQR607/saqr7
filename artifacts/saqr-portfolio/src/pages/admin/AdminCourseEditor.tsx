@@ -84,7 +84,15 @@ interface CourseDetail {
   capacity: number | null;
   registrationOpensAt: string | null;
   registrationClosesAt: string | null;
-  translations: Array<{ locale: "ar" | "en"; title: string; description: string }>;
+  translations: Array<{
+    locale: "ar" | "en";
+    title: string;
+    description: string;
+    audience?: string;
+    outcomes?: string;
+    requirements?: string;
+    materials?: string;
+  }>;
   sections: Section[];
   liveSessions: Array<{
     id: string;
@@ -99,6 +107,20 @@ interface CourseDetail {
 }
 
 // ── Small building blocks ────────────────────────────────────────────────────
+
+const COPY_EMPTY = {
+  audience: "",
+  outcomes: "",
+  requirements: "",
+  materials: "",
+};
+type CopyExtra = typeof COPY_EMPTY;
+const COPY_FIELDS: Array<{ key: keyof CopyExtra; ar: string; en: string }> = [
+  { key: "audience", ar: "لمن هذه الدورة", en: "Who it's for" },
+  { key: "outcomes", ar: "ماذا ستتعلّم (سطر لكل نقطة)", en: "What you'll learn (one line per point)" },
+  { key: "requirements", ar: "المتطلبات", en: "Requirements" },
+  { key: "materials", ar: "ما هو مشمول", en: "What's included" },
+];
 
 function Field({
   label,
@@ -161,6 +183,9 @@ export default function AdminCourseEditor() {
   const [titleEn, setTitleEn] = useState("");
   const [descAr, setDescAr] = useState("");
   const [descEn, setDescEn] = useState("");
+  // Purchase-journey copy: newline-separated lines, one object per locale.
+  const [extraAr, setExtraAr] = useState(COPY_EMPTY);
+  const [extraEn, setExtraEn] = useState(COPY_EMPTY);
   const [priceEgp, setPriceEgp] = useState("0");
   const [thumb, setThumb] = useState("");
 
@@ -180,6 +205,18 @@ export default function AdminCourseEditor() {
     setTitleEn(en?.title ?? "");
     setDescAr(ar?.description ?? "");
     setDescEn(en?.description ?? "");
+    setExtraAr({
+      audience: ar?.audience ?? "",
+      outcomes: ar?.outcomes ?? "",
+      requirements: ar?.requirements ?? "",
+      materials: ar?.materials ?? "",
+    });
+    setExtraEn({
+      audience: en?.audience ?? "",
+      outcomes: en?.outcomes ?? "",
+      requirements: en?.requirements ?? "",
+      materials: en?.materials ?? "",
+    });
     setPriceEgp((detail.priceMinor / 100).toString());
     setThumb(detail.thumbnailKey ?? "");
   }, []);
@@ -239,8 +276,8 @@ export default function AdminCourseEditor() {
           priceMinor: Math.round(egp * 100),
           thumbnailKey: thumb.trim() || null,
           translations: {
-            ar: { title: titleAr.trim(), description: descAr },
-            en: { title: titleEn.trim(), description: descEn },
+            ar: { title: titleAr.trim(), description: descAr, ...extraAr },
+            en: { title: titleEn.trim(), description: descEn, ...extraEn },
           },
         },
       });
@@ -572,6 +609,32 @@ export default function AdminCourseEditor() {
                 rows={3}
               />
             </Field>
+
+            {/* Purchase-journey copy: AR + EN per field, one line per point. */}
+            {COPY_FIELDS.map((f) => (
+              <Field key={f.key} label={`${f.ar} · ${f.en}`}>
+                <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 sm:col-span-2">
+                  <Textarea
+                    value={extraAr[f.key]}
+                    onChange={(e) =>
+                      setExtraAr((prev) => ({ ...prev, [f.key]: e.target.value }))
+                    }
+                    dir="rtl"
+                    rows={3}
+                    placeholder={f.ar}
+                  />
+                  <Textarea
+                    value={extraEn[f.key]}
+                    onChange={(e) =>
+                      setExtraEn((prev) => ({ ...prev, [f.key]: e.target.value }))
+                    }
+                    dir="ltr"
+                    rows={3}
+                    placeholder={f.en}
+                  />
+                </div>
+              </Field>
+            ))}
             <Field label={c.price}>
               <Input
                 value={priceEgp}

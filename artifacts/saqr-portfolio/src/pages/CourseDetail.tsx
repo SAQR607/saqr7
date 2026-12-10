@@ -6,9 +6,8 @@ import SimplePage from "@/components/SimplePage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Loader2, ArrowLeft, Clock, ShoppingCart, CheckCircle2, RefreshCw } from "lucide-react";
+import { Loader2, ArrowLeft, Clock, CheckCircle2, RefreshCw } from "lucide-react";
 
 type LessonOutline = {
   id: string;
@@ -17,13 +16,30 @@ type LessonOutline = {
   durationSeconds: number | null;
 };
 type SectionOutline = { title: string; lessons: LessonOutline[] };
+type LocaleCopy = {
+  title?: string;
+  description?: string | null;
+  audience?: string;
+  outcomes?: string;
+  requirements?: string;
+  materials?: string;
+};
 type CourseDetail = {
   id: string;
   slug: string;
   priceMinor: number;
-  translations: Record<string, { title?: string; description?: string | null } | undefined>;
+  translations: Record<string, LocaleCopy | undefined>;
   sections: SectionOutline[];
 };
+
+/** Newline-separated authored copy → list items; empty → null (never faked). */
+function lines(value?: string | null): string[] | null {
+  const items = (value ?? "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return items.length > 0 ? items : null;
+}
 
 /** Public course page — published courses only (404 otherwise, same as missing). */
 export default function CourseDetailPage() {
@@ -91,6 +107,14 @@ export default function CourseDetailPage() {
     course.sections.reduce((n, s) => n + s.lessons.reduce((m, l) => m + (l.durationSeconds ?? 0), 0), 0) / 60,
   );
 
+  // Purchase-journey copy — rendered only when the owner actually authored it.
+  const blocks: Array<{ label: string; items: string[] }> = [
+    { label: lang === "ar" ? "لمن هذه الدورة" : "Who it's for", items: lines(tr?.audience) ?? [] },
+    { label: lang === "ar" ? "ماذا ستتعلّم" : "What you'll learn", items: lines(tr?.outcomes) ?? [] },
+    { label: lang === "ar" ? "المتطلبات" : "Requirements", items: lines(tr?.requirements) ?? [] },
+    { label: lang === "ar" ? "ما هو مشمول" : "What's included", items: lines(tr?.materials) ?? [] },
+  ].filter((b) => b.items.length > 0);
+
   return (
     <SimplePage title={tr?.title ?? course.slug} description={tr?.description ?? undefined}>
       <div className="max-w-3xl mx-auto space-y-8">
@@ -106,21 +130,59 @@ export default function CourseDetailPage() {
           )}
         </div>
 
-        {/* Real checkout (M5): server quotes the price on the next screen. */}
-        <Alert>
-          <ShoppingCart className="size-4" />
-          <AlertTitle>{c.purchaseTitle}</AlertTitle>
-          <AlertDescription className="flex flex-col sm:flex-row sm:items-center gap-3 mt-1">
-            <span>{c.purchaseNote}</span>
-            {course.priceMinor > 0 && (
-              <Link href={`/checkout/${course.slug}`} className="sm:ms-auto">
-                <Button size="sm" className="shrink-0">
-                  {c.buyNow} — {priceText}
-                </Button>
-              </Link>
-            )}
-          </AlertDescription>
-        </Alert>
+        {/* Real checkout (M5): server quotes the price on the next screen.
+            Price + access conditions + buy action live in the block below. */}
+
+        {/* Purchase-journey copy — only what the owner actually authored. */}
+        {blocks.length > 0 && (
+          <div className="grid gap-5 sm:grid-cols-2">
+            {blocks.map((block) => (
+              <div key={block.label} className="border border-border bg-card p-5 u-btn">
+                <div className="u-label mb-3">{block.label}</div>
+                <ul className="space-y-2">
+                  {block.items.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <CheckCircle2 className="size-4 text-primary mt-0.5 shrink-0" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Access conditions + price — stated before the buy action. */}
+        <div className="border border-border bg-card p-5 u-btn flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div>
+            <div className="u-label mb-1">{lang === "ar" ? "السعر" : "Price"}</div>
+            <div className="text-2xl font-bold text-primary">{priceText}</div>
+          </div>
+          <ul className="text-sm text-muted-foreground space-y-1">
+            <li>
+              {lang === "ar"
+                ? "وصول مدى الحياة للدورة بعد الشراء"
+                : "Lifetime access after purchase"}
+            </li>
+            <li>
+              {lang === "ar"
+                ? "الدفع آمن عبر XPay أو تحويل يدوي"
+                : "Secure payment via XPay or manual transfer"}
+            </li>
+            <li>
+              {lang === "ar"
+                ? "سياسة استرداد وفق الشروط"
+                : "Refunds per the published policy"}
+            </li>
+          </ul>
+          {course.priceMinor > 0 && (
+            <Link href={`/checkout/${course.slug}`} className="ms-auto">
+              <Button className="h-11 px-6 font-semibold u-btn bg-primary hover:bg-primary/90 text-primary-foreground">
+                {c.buyNow} — {priceText}
+              </Button>
+            </Link>
+          )}
+        </div>
 
         <Card>
           <CardHeader>
