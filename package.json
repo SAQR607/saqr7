@@ -12,6 +12,7 @@
     "secrets:scan": "pnpm --filter @workspace/scripts run secret-scan"
   },
   "private": true,
+  "packageManager": "pnpm@10.34.9",
   "dependencies": {
     "zod": "^3.25.76"
   },

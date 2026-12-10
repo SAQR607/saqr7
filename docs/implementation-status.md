@@ -1,10 +1,10 @@
 # SAQR Platform — Implementation Status
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ## Current milestone
 
-**Milestone 5 — authentication, payments & enrollment** implemented locally (backend + frontend, 123/123 tests, build green). **Milestone 6 — live training** implemented locally (132/132 tests, build green, commit `f2b5df9`). **Milestone 7 — consultations** implemented locally (147/147 tests, commit `beb8288`). **Milestone 8 — student dashboard** implemented locally (159/159 tests, commit `3accfe7`). **Milestone 9 — website content** implemented locally (165/165 tests, build green). All planned development milestones (M0–M9) are now implemented locally; the next phase is integration + staging deployment. XPay sandbox/merchant approval, Resend, R2 payment proofs, staging HTTPS, Google Meet/Calendar credentials and M2/M4 live validation remain blocked on owner-provisioned credentials.
+All planned development milestones (M0–M9) are implemented, tested (165/165), built, committed and pushed, **and deployed to staging on the owner's Hostinger KVM 2 VPS behind real HTTPS at `https://www.saqr7.tech`** (commit `2a48737` + pnpm pin). Staging evidence: real PostgreSQL (38 tables migrated), real Telegram bot (`saqr_mange_bot`) verified, register/login/session cookie over HTTPS verified, contact form delivered to owner Telegram (HTTP 200 = Telegram accepted), Resend API key wired and accepting verification-email sends, daily `pg_dump` backup timer with a proven restore (38 tables re-imported cleanly). Remaining integration blockers are owner-provisioned credentials only: XPay sandbox/merchant approval, R2 (video worker stays disabled), Google Meet/Calendar, Resend sending-domain/inbox confirmation, and a real-device Mini App open.
 
 ## Completed
 
@@ -79,7 +79,7 @@ Tests (37 passing, dummy bot token + genuinely test-signed initData; production 
 
 Verified locally: full `pnpm test` (37/37), `pnpm build` (secret scan 244 files → typecheck → 3 builds), PGlite in-memory DB runs the real generated migrations — no external services, production data never touched.
 
-**Requires real Telegram/HTTPS staging (not yet provisioned):** end-to-end initData from a real Mini App open, cookie behavior over HTTPS, Secure attribute in production, bot worker against the real bot API, webhook interaction.
+**Staging status (2026-12-10):** bot worker verified against the real bot API, `Secure` cookie attribute verified over HTTPS, session flow verified with curl cookie replay. **Still open:** end-to-end initData from a real Mini App open (needs one device tap), webhook interaction.
 
 ### M2 hardening (pre-M3 pre-flight)
 
@@ -159,7 +159,7 @@ Docs: `.env.example` gains `R2_*`, `PLAYBACK_SIGNING_SECRET`, `FFMPEG_PATH`/`FFP
 
 Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typecheck → builds incl. `dist/worker/video-worker.mjs` green).
 
-**Not verified live (external blockers):** real Cloudflare R2 account (no credentials in this environment — presign/CORS/multipart against Cloudflare untested), Cloudflare Worker edge playback auth, HTTPS staging.
+**Not verified live (external blockers):** real Cloudflare R2 account (no credentials in this environment — presign/CORS/multipart against Cloudflare untested), Cloudflare Worker edge playback auth.
 
 ### Milestone 5 — Authentication, Payments & Enrollment (2026-12-07)
 
@@ -266,7 +266,7 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 **Tests: 165/165 passing** (6 new in `src/routes/m9.test.ts`: blog draft-invisibility → CMS create/edit/bilingual publish/unpublish cycle with detail 404s, announcement single-active-banner + off, testimonial draft→publish review flow, project bilingual gate + URL validation + tech tags, contact validation/rate-limit/CSRF/honest-503, and a final assertion that all writes landed as real rows with honest statuses). Typecheck, production build and secret scan green.
 
-**Evidence level: locally implemented + locally tested.** NOT sandbox-tested, NOT live-tested. Contact-form delivery needs real Telegram credentials; no CMS command has been run against a real bot chat yet (staging).
+**Evidence level: locally tested + staging-live.** Contact form verified over staging HTTPS (200, message delivered to owner Telegram). CMS commands still need one real owner chat session against `saqr_mange_bot` on staging.
 
 
 
@@ -282,21 +282,36 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 - [x] M8: lesson progress + support schema (migration 0007), dashboard API (courses/progress/learn/invoices/files), account name + password with session revocation, support inbox with owner/supervisor replies, lesson player over M4 playback tokens (hls.js), 159 tests
 - [x] M9: content schema (migration 0008), Telegram CMS (/blog /project /testim /announce with bilingual publish gates), public content API, contact endpoint in Express, real blog/projects/testimonials/legal pages + announcement banner, ComingSoon removed, 165 tests
 - [ ] M5: XPay sandbox test + merchant approval — **blocked on owner** (sandbox keys, then merchant onboarding; wallet settlement must be confirmed before any live payment)
-- [ ] M5: Resend live delivery — **blocked on owner** (API key + verified `saqr7.tech` sending domain)
+- [ ] M5: Resend live delivery — API key is wired into staging and sends are **accepted by Resend** (`notifications.status=sent`); inbox receipt + verified `saqr7.tech` sending domain still to be confirmed by the owner in the Resend dashboard
 - [ ] M5: R2 payment proofs live — **blocked on owner** (same R2 token as M4, see `docs/cloudflare-r2-setup.md`)
-- [ ] M1/M2: staging deployment — **blocked on owner** (needs staging host + provisioned PostgreSQL + HTTPS domain for the Mini App; production `www.saqr7.tech` untouched, no DNS changes without approval)
-- [ ] M2: live validation against a real Telegram Mini App on HTTPS staging (blocked on the same infrastructure)
+- [x] M1/M2: staging deployment — deployed on Hostinger KVM 2 (`76.13.7.204`), HTTPS via Let's Encrypt for `www.saqr7.tech` + `saqr7.tech`, systemd services `saqr-api`/`saqr-bot` (+ `saqr-backup.timer`), nginx vhost, real PostgreSQL, DNS pointed at the VPS by the owner
+- [ ] M2: live validation against a real Telegram Mini App on HTTPS (DNS + HTTPS now live — needs one real device open of `saqr_mange_bot` → `/admin`)
 - [ ] M4: live R2 verification — **blocked on owner** (Cloudflare bucket + API token; see `docs/cloudflare-r2-setup.md`)
+
+## Staging deployment (2026-12-10) — evidence
+
+Server: Hostinger KVM 2 (`76.13.7.204`, Ubuntu, shared with the owner's other pre-existing services which were left untouched). Deployed from `git archive HEAD` (no `.git` on the server — updates are re-uploaded from local; shortcut: switch to a git-pull deploy when a CI/CD remote exists). Code tree `/home/saqr/saqr`, env `/etc/saqr.env` (root:saqr, 640 — secrets never committed), app runs as systemd services `saqr-api` (127.0.0.1:3100), `saqr-bot`, `saqr-video` (disabled until R2), nginx vhost `/etc/nginx/sites-available/saqr7`.
+
+Verified over real HTTPS on 2026-12-10 (evidence = live server responses, not local tests):
+
+- **HTTPS**: Let's Encrypt cert for `www.saqr7.tech` + `saqr7.tech` with auto-renewal; root/admin/blog 200; HTTP→HTTPS 301; `/api/healthz` 200 over TLS.
+- **Database**: 38 tables migrated on real PostgreSQL via `pnpm --filter @workspace/api-server migrate`.
+- **Auth**: register 202 → login 200 with `Secure; HttpOnly; SameSite=Strict` cookie → `/api/auth/me` 200 → dashboard gate answers the designed `403 email_not_verified`. Origin guard rejects non-browser POSTs (403 `origin_not_allowed`).
+- **Telegram**: bot identity verified live (`botId 9164262508`, `saqr_mange_bot`); contact form POST → 200 with Telegram sendMessage round-trip (owner received the message).
+- **Email**: `RESEND_API_KEY` stored in `/etc/saqr.env` only; verification-email send accepted (`notifications.status=sent`; the earlier `resend_not_configured` row is from pre-key local testing). Inbox delivery not independently verifiable with a send-only API key — owner to confirm receipt in the Resend dashboard.
+- **Backups**: `saqr-backup.timer` daily 03:17 UTC `pg_dump` → `/var/backups/saqr` (14-day retention, same-host disk only — shortcut: add off-server copy when cloud storage credentials arrive). Restore verified once: dump re-imported into a scratch DB, 38 tables, then dropped.
+- **Pre-existing services** (`barqh`, `trafficshield`, `tradesol`, `ghostsend`) checked still active after every change.
 
 ## Next milestone
 
-**Integration & staging deployment** — all planned milestones (M0–M9) are implemented locally. Next: provision staging (Hostinger KVM 2, PostgreSQL, R2, HTTPS), run migrations, verify over HTTPS, connect external services as credentials arrive (XPay sandbox → Resend → R2 → Google), then deliver the final report. Production `www.saqr7.tech` stays untouched until explicit approval.
+**External-service integration** — staging is live; the remaining work is credential-bound: XPay sandbox keys → first sandbox checkout, R2 token → enable `saqr-video` + payment-proof uploads, Google API credentials → Meet/Calendar links, Resend domain verification → confirm inbox delivery, then one real-device Mini App open. Then the final delivery report.
 
 ## Technical blockers
 
-- Staging deployment requires owner-provisioned host + database + HTTPS domain for the Telegram Mini App.
-- Live R2 requires owner-provisioned Cloudflare bucket + API token (everything independent of credentials is implemented and tested locally).
+- Live R2 requires owner-provisioned Cloudflare bucket + API token (everything independent of credentials is implemented and tested locally; `saqr-video` stays disabled until then).
+- XPay sandbox/merchant approval — checkout answers honest 503 `xpay_not_configured`; no live payments.
 - Cloudflare Worker edge playback auth requires Cloudflare account access (Express playback route is the tested local/dev fallback).
+- Google Meet/Calendar credentials — links are admin-pasted until then (no-op calendar by design).
 
 ## Latest commits
 
@@ -314,4 +329,4 @@ Verified locally: full `pnpm test` (93/93), `pnpm build` (secret scan → typech
 
 ## Next concrete action
 
-Owner: (1) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and the webhook endpoint URL (`https://<staging>/api/webhooks/xpay`) in the XPay dashboard, then run a sandbox purchase end-to-end; (2) Resend API key + verified `saqr7.tech` domain for transactional email; (3) same R2 token as M4 for payment proofs; (4) staging host + PostgreSQL + HTTPS domain; (5) Google API credentials (Meet + Calendar) for automatic meeting/consultation scheduling — until then links are admin-provided. Live payments stay disabled until merchant approval AND wallet settlement are confirmed. Meanwhile development continues with staging deployment of the completed M0–M9 build.
+Owner: (1) open `saqr_mange_bot` → `/admin` once on a real device (HTTPS is live) to close the M2 live Mini-App check, and confirm a verification email arrives (Resend dashboard); (2) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and register the webhook `https://www.saqr7.tech/api/webhooks/xpay` in the XPay dashboard, then run a sandbox purchase end-to-end; (3) R2 token for video + payment proofs (`docs/cloudflare-r2-setup.md`) → `saqr-video` gets enabled; (4) Google API credentials (Meet + Calendar) — until then links are admin-provided; (5) optional: off-server backup destination. Live payments stay disabled until merchant approval AND wallet settlement are confirmed.
