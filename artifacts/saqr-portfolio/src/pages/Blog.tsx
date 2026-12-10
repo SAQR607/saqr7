@@ -39,7 +39,11 @@ export default function Blog() {
   const b = t.blog;
 
   return (
-    <SimplePage title={b.heading} description={b.subheading}>
+    <SimplePage
+      title={b.heading}
+      description={b.subheading}
+      kicker={lang === "ar" ? "المدوّنة" : "Journal"}
+    >
       <div className="max-w-3xl mx-auto space-y-8 pt-4">
         <div className="text-center space-y-3">
           <h1 className="text-3xl md:text-4xl font-bold">{b.heading}</h1>

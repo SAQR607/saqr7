@@ -52,7 +52,11 @@ export default function Consultations() {
       : `${(minor / 100).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} ${c.egp}`;
 
   return (
-    <SimplePage title={c.heading} description={c.subheading}>
+    <SimplePage
+      title={c.heading}
+      description={c.subheading}
+      kicker={lang === "ar" ? "استشارة" : "Consultation"}
+    >
       {error && (
         <div className="text-center space-y-4">
           <p className="text-muted-foreground">{t.live.error}</p>

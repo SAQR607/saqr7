@@ -20,7 +20,7 @@ export default function About() {
 
   return (
     <>
-      <SimplePage title={copy.title} description={copy.paragraph}>
+      <SimplePage title={copy.title} description={copy.paragraph} kicker={lang === "ar" ? "عن سَيْر" : "About"}>
         <p className="text-center text-muted-foreground max-w-2xl mx-auto">
           {t.hero.title}
           {" · "}

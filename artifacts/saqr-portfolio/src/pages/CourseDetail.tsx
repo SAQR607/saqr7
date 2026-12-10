@@ -116,7 +116,11 @@ export default function CourseDetailPage() {
   ].filter((b) => b.items.length > 0);
 
   return (
-    <SimplePage title={tr?.title ?? course.slug} description={tr?.description ?? undefined}>
+    <SimplePage
+      title={tr?.title ?? course.slug}
+      description={tr?.description ?? undefined}
+      kicker={lang === "ar" ? "دورة" : "Course"}
+    >
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="flex flex-wrap items-center gap-3 justify-center">
           <Badge variant={course.priceMinor === 0 ? "secondary" : "default"}>{priceText}</Badge>

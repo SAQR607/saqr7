@@ -57,7 +57,11 @@ export default function LiveTraining() {
       : `${s.held}/${s.capacity} ${c.seats}`;
 
   return (
-    <SimplePage title={c.heading} description={c.subheading}>
+    <SimplePage
+      title={c.heading}
+      description={c.subheading}
+      kicker={lang === "ar" ? "تدريب مباشر" : "Live training"}
+    >
       {error && (
         <div className="text-center space-y-4">
           <p className="text-muted-foreground">{c.error}</p>

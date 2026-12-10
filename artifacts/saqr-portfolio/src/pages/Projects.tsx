@@ -37,7 +37,11 @@ export default function Projects() {
   const p = t.projectsPage;
 
   return (
-    <SimplePage title={p.heading} description={p.subheading}>
+    <SimplePage
+      title={p.heading}
+      description={p.subheading}
+      kicker={lang === "ar" ? "أعمال" : "Work"}
+    >
       <div className="max-w-4xl mx-auto space-y-8 pt-4">
         <div className="text-center space-y-3">
           <h1 className="text-3xl md:text-4xl font-bold">{p.heading}</h1>

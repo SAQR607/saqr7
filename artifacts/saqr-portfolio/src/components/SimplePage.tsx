@@ -1,16 +1,20 @@
 import { motion } from "framer-motion";
 
 /**
- * Standard page frame: title block + optional children.
- * Used by every routed page so spacing/typography stay consistent.
+ * Standard page frame: editorial header (kicker + display title + hairline
+ * rule + lede) + children. Used by every routed page, so the whole site
+ * inherits the type system from here. Kicker is optional (the mono gold
+ * micro-label); alignment is start-based per the editorial direction.
  */
 export default function SimplePage({
   title,
   description,
+  kicker,
   children,
 }: {
   title: string;
   description?: string;
+  kicker?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -19,12 +23,15 @@ export default function SimplePage({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="container mx-auto px-4 sm:px-6 lg:px-8 text-center mb-12"
+        className="container mx-auto px-4 sm:px-6 lg:px-8 mb-10 max-w-4xl"
       >
-        <h1 className="text-3xl md:text-5xl font-bold mb-4">{title}</h1>
-        <div className="w-24 h-1 bg-primary mx-auto rounded-full mb-6" />
+        {kicker && <div className="u-label mb-3">{kicker}</div>}
+        <h1 className="u-display">{title}</h1>
+        <div className="u-rule mt-5 mb-5" />
         {description && (
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{description}</p>
+          <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">
+            {description}
+          </p>
         )}
       </motion.header>
       {children && (
