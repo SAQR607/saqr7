@@ -39,6 +39,19 @@ function loadTelegramScript(): Promise<void> {
   });
 }
 
+/**
+ * initData from the official SDK; falls back to the URL when a launch leaves
+ * `tgWebAppData` in query/hash and the SDK did not pick it up (observed on
+ * Telegram Desktop cache-reuse launches, 2026-12-10 staging).
+ */
+function readInitData(): string {
+  const direct = window.Telegram?.WebApp?.initData;
+  if (direct) return direct;
+  const fromSearch = new URLSearchParams(window.location.search).get("tgWebAppData");
+  if (fromSearch) return fromSearch;
+  return new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData") ?? "";
+}
+
 /** Admin session: existing cookie first, then raw initData inside Telegram. */
 export function useAdminAuth() {
   const [phase, setPhase] = useState<Phase>("loading");
@@ -58,7 +71,7 @@ export function useAdminAuth() {
 
       // 2) Inside Telegram? Send RAW initData — initDataUnsafe is never used.
       await loadTelegramScript();
-      const initData = window.Telegram?.WebApp?.initData ?? "";
+      const initData = readInitData();
       if (!initData) {
         setPhase("unauthorized");
         return;

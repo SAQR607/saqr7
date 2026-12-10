@@ -67,6 +67,10 @@ export default function AdminShell({
           <RefreshCw className="h-4 w-4 me-2" aria-hidden />
           {t.admin.retry}
         </Button>
+        {/* Launch diagnostics: shows exactly what the webview received. */}
+        <p className="text-[10px] font-mono text-muted-foreground/60 break-all max-w-md">
+          {`debug: ${window.location.href.slice(0, 220)} | initData ${window.Telegram?.WebApp?.initData?.length ?? 0}`}
+        </p>
       </div>
     );
   }
