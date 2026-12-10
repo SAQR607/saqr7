@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Static routes only; scripts/prerender.mjs extends the built copy with
+     published course/blog/live/consultation slugs after each deploy. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.saqr7.tech/en</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/courses</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/courses</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/live-training</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/live-training</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/consultations</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/consultations</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/services</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/services</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/projects</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/projects</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/blog</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/blog</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/about</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/about</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/contact</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/contact</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/testimonials</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/testimonials</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/privacy</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/privacy</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/terms</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/terms</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/en/refunds</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://www.saqr7.tech/ar/refunds</loc><lastmod>2026-12-10</lastmod></url>
+</urlset>

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/i18n";
 import { Button } from "@/components/ui/button";
+import { useSeo } from "@/components/Seo";
 import {
   useAdminAuth,
   type AdminUser,
@@ -63,6 +64,9 @@ export default function AdminShell({
   const [location] = useLocation();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Admin is never indexed — noindex at runtime and no prerender for it.
+  useSeo({ title: "Admin", noindex: true });
 
   const isDark = mounted && resolvedTheme === "dark";
 

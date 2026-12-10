@@ -121,6 +121,32 @@ export default function CourseDetailPage() {
       description={tr?.description ?? undefined}
       kicker={lang === "ar" ? "دورة" : "Course"}
     >
+      {/* Course structured data — real title/price only, never ratings. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Course",
+            name: tr?.title ?? course.slug,
+            description: tr?.description ?? undefined,
+            inLanguage: lang,
+            url: `https://www.saqr7.tech/${lang}/courses/${course.slug}`,
+            provider: {
+              "@type": "Person",
+              name: "Ibrahim Ahmed",
+              url: "https://www.saqr7.tech",
+            },
+            offers: {
+              "@type": "Offer",
+              price: (course.priceMinor / 100).toFixed(2),
+              priceCurrency: "EGP",
+              url: `https://www.saqr7.tech/${lang}/courses/${course.slug}`,
+              availability: "https://schema.org/InStock",
+            },
+          }),
+        }}
+      />
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="flex flex-wrap items-center gap-3 justify-center">
           <Badge variant={course.priceMinor === 0 ? "secondary" : "default"}>{priceText}</Badge>

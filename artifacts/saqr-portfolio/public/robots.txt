@@ -1,0 +1,39 @@
+# SAQR — public site robots
+User-agent: *
+Allow: /
+
+# Private app surfaces — never indexed (all routes carry a /en or /ar prefix).
+Disallow: /*/admin
+Disallow: /*/dashboard
+Disallow: /*/checkout
+Disallow: /*/learn
+
+# AI answer engines & research crawlers (GEO): explicitly allowed.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+Sitemap: https://www.saqr7.tech/sitemap.xml

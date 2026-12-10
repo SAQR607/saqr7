@@ -1,22 +1,27 @@
 import { motion } from "framer-motion";
+import { useSeo } from "@/components/Seo";
 
 /**
  * Standard page frame: editorial header (kicker + display title + hairline
  * rule + lede) + children. Used by every routed page, so the whole site
- * inherits the type system from here. Kicker is optional (the mono gold
- * micro-label); alignment is start-based per the editorial direction.
+ * inherits the type system AND the per-route head tags from here.
+ * Kicker is optional (the mono gold micro-label); alignment is start-based
+ * per the editorial direction.
  */
 export default function SimplePage({
   title,
   description,
   kicker,
+  noindex,
   children,
 }: {
   title: string;
   description?: string;
   kicker?: string;
+  noindex?: boolean;
   children?: React.ReactNode;
 }) {
+  useSeo({ title, description, noindex });
   return (
     <div className="pt-24 pb-16">
       <motion.header

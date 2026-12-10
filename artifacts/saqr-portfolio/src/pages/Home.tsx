@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n";
 import { siteConfig } from "@/config/siteConfig";
+import { useSeo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
@@ -26,6 +27,13 @@ export default function Home() {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
   const Arrow = isAr ? ArrowLeft : ArrowRight;
+
+  useSeo({
+    title: isAr ? "صقر — هندسة برمجيات وأتمتة وتدريب تقني" : "SAQR — Software Engineering, Automation & Technical Training",
+    description: isAr
+      ? "إبراهيم أحمد (صقر): أنظمة خلفية قابلة للتوسع، أنظمة أتمتة كاملة، ودورات تدريبية عملية بالعربية والإنجليزية. تواصل لبدء مشروعك."
+      : "Ibrahim Ahmed (Saqr): scalable backend systems, end-to-end automation, and practical technical training in Arabic and English. Start your project.",
+  });
 
   // Real, verifiable facts only — no invented metrics.
   const trust = isAr

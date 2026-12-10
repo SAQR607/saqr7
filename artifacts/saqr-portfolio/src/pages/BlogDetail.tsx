@@ -82,6 +82,23 @@ export default function BlogDetail() {
 
   return (
     <SimplePage title={title} description={lang === "ar" ? post.excerptAr || post.excerptEn : post.excerptEn || post.excerptAr}>
+      {/* Article structured data — real byline and dates only. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: title,
+            description: lang === "ar" ? post.excerptAr || post.excerptEn : post.excerptEn || post.excerptAr,
+            inLanguage: lang,
+            datePublished: post.publishedAt ?? undefined,
+            author: { "@type": "Person", name: "Ibrahim Ahmed", url: "https://www.saqr7.tech" },
+            publisher: { "@type": "Person", name: "Ibrahim Ahmed", url: "https://www.saqr7.tech" },
+            mainEntityOfPage: `https://www.saqr7.tech/${lang}/blog/${post.slug}`,
+          }),
+        }}
+      />
       <article className="max-w-3xl mx-auto space-y-6 pt-4">
         <Link href="/blog" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
           <ArrowLeft className="size-4" /> {b.back}
