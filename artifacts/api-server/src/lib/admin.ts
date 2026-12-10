@@ -23,7 +23,12 @@ export type Permission =
   | "finance:write"
   // Support inbox (M8): both admin roles may answer students — no money and
   // no publication rights are implied by it.
-  | "support:write";
+  | "support:write"
+  // Content CMS (M9 REST side): read/edit for both roles, publishing the
+  // public site is owner-only — same visibility philosophy as courses.
+  | "content:read"
+  | "content:write"
+  | "content:publish";
 
 const PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = {
   owner: new Set<Permission>([
@@ -34,10 +39,19 @@ const PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = {
     "finance:read",
     "finance:write",
     "support:write",
+    "content:read",
+    "content:write",
+    "content:publish",
   ]),
   // Supervisors may prepare and edit content but never change public
   // visibility (publish/unpublish/archive) — owner-only actions.
-  supervisor: new Set<Permission>(["courses:read", "courses:write", "support:write"]),
+  supervisor: new Set<Permission>([
+    "courses:read",
+    "courses:write",
+    "support:write",
+    "content:read",
+    "content:write",
+  ]),
 };
 
 /** Resolves a numeric Telegram ID to its server-assigned role, or null. */

@@ -1,15 +1,23 @@
 import { type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
 import {
+  CalendarCheck,
   Globe,
+  LayoutDashboard,
+  LifeBuoy,
   Loader2,
   LogOut,
   Moon,
+  Newspaper,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Sun,
+  Users,
+  Wallet,
+  BookOpen,
 } from "lucide-react";
 import { useLanguage } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -27,10 +35,21 @@ interface AdminShellProps {
   children: ReactNode;
 }
 
+/** Sections of the admin information architecture (mobile-first chips). */
+const SECTIONS = [
+  { to: "/admin", label: { ar: "نظرة عامة", en: "Overview" }, icon: LayoutDashboard, end: true },
+  { to: "/admin/courses", label: { ar: "الدورات", en: "Courses" }, icon: BookOpen },
+  { to: "/admin/students", label: { ar: "الطلاب", en: "Students" }, icon: Users },
+  { to: "/admin/finance", label: { ar: "المدفوعات", en: "Payments" }, icon: Wallet },
+  { to: "/admin/consultations", label: { ar: "الاستشارات", en: "Consultations" }, icon: CalendarCheck },
+  { to: "/admin/support", label: { ar: "الدعم", en: "Support" }, icon: LifeBuoy },
+  { to: "/admin/content", label: { ar: "المحتوى", en: "Content" }, icon: Newspaper },
+];
+
 /**
  * Shared chrome for every admin screen: auth states (loading / unauthorized /
- * error) plus the sticky header with language, theme and logout. The content
- * area only renders once the server has confirmed a session.
+ * error), sticky header, and the section navigation. The content area only
+ * renders once the server has confirmed a session.
  */
 export default function AdminShell({
   phase,
@@ -41,6 +60,7 @@ export default function AdminShell({
 }: AdminShellProps) {
   const { lang, setLang, t } = useLanguage();
   const { setTheme, resolvedTheme } = useTheme();
+  const [location] = useLocation();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -130,6 +150,38 @@ export default function AdminShell({
           </div>
         </div>
       </header>
+
+      {/* Section navigation — scrollable chips on mobile, one row on desktop */}
+      <nav
+        aria-label="Admin sections"
+        className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur-sm"
+      >
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex gap-1 overflow-x-auto py-2 -mx-1 [scrollbar-width:none]">
+            {SECTIONS.map((s) => {
+              const active = s.end
+                ? location === s.to
+                : location === s.to || location.startsWith(`${s.to}/`);
+              const Icon = s.icon;
+              return (
+                <Link
+                  key={s.to}
+                  to={s.to}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded u-btn transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                  {s.label[lang]}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
 
       <main className="flex-1 w-full">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">

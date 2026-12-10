@@ -50,6 +50,8 @@ import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
 import AdminFinance from "@/pages/admin/AdminFinance";
 import AdminConsultations from "@/pages/admin/AdminConsultations";
 import AdminSupport from "@/pages/admin/AdminSupport";
+import AdminStudents from "@/pages/admin/AdminStudents";
+import AdminContent from "@/pages/admin/AdminContent";
 
 const queryClient = new QueryClient();
 
@@ -97,6 +99,8 @@ function LanguageGate() {
           <Route path="/admin/consultations" component={AdminConsultations} />
           <Route path="/admin/support" component={AdminSupport} />
           <Route path="/admin/finance" component={AdminFinance} />
+          <Route path="/admin/students" component={AdminStudents} />
+          <Route path="/admin/content" component={AdminContent} />
           <Route path="/admin" component={Admin} />
           <Route>
             <PublicLayout>

@@ -12,7 +12,7 @@
     "bot:dev": "node --import tsx ./src/bot/worker.ts",
     "video": "node --enable-source-maps ./dist/worker/video-worker.mjs",
     "video:dev": "node --import tsx ./src/worker/video-worker.ts",
-    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts src/lib/admin.test.ts src/lib/playback.test.ts src/lib/queue.test.ts src/lib/process.test.ts src/bot/handler.test.ts src/bot/menu.test.ts src/bot/lock.test.ts src/routes/admin.test.ts src/routes/admin-courses.test.ts src/routes/uploads.test.ts src/routes/m5.test.ts src/routes/m6.test.ts src/routes/m7.test.ts src/routes/m8.test.ts src/routes/m9.test.ts",
+    "test": "node --import tsx --test src/lib/telegram.test.ts src/lib/passwords.test.ts src/lib/admin.test.ts src/lib/playback.test.ts src/lib/queue.test.ts src/lib/process.test.ts src/bot/handler.test.ts src/bot/menu.test.ts src/bot/lock.test.ts src/routes/admin.test.ts src/routes/admin-content.test.ts src/routes/admin-courses.test.ts src/routes/uploads.test.ts src/routes/m5.test.ts src/routes/m6.test.ts src/routes/m7.test.ts src/routes/m8.test.ts src/routes/m9.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

@@ -1,6 +1,5 @@
 import { and, asc, desc, eq, gt, inArray, sql } from "@workspace/db";
 import {
-  announcements,
   consultationBookings,
   consultationSlots,
   consultationTypes,
@@ -11,6 +10,13 @@ import {
 } from "@workspace/db";
 import { getDb } from "../db";
 import { cancelBooking, completeBooking, markNoShow } from "../lib/consultations";
+import {
+  clearAnnouncements,
+  setAnnouncement,
+  setPostStatus,
+  setProjectStatus,
+  setTestimonialStatus,
+} from "../lib/content-admin";
 
 /**
  * Admin commands over Telegram (M7 schedule management + M9 content CMS) —
@@ -193,20 +199,15 @@ async function blogCmd(action: string, rest: string): Promise<string> {
     }
     case "pub":
     case "unpub": {
-      const [row] = await getDb().select().from(posts).where(eq(posts.slug, slug)).limit(1);
-      if (!row) return `❓ No post with slug "${slug}".`;
-      if (action === "pub") {
-        // Bilingual rule: a half-translated page never goes live.
-        if (!row.titleAr || !row.titleEn) return "⚠️ Needs BOTH an Arabic and an English title first.";
-        if (!row.bodyAr || !row.bodyEn) return "⚠️ Needs BOTH an Arabic and an English body first.";
-        await getDb()
-          .update(posts)
-          .set({ status: "published", publishedAt: row.publishedAt ?? new Date(), updatedAt: new Date() })
-          .where(eq(posts.id, row.id));
-        return `🟢 Published ${slug}.`;
+      // Shared gate with the Mini App content routes (lib/content-admin).
+      const result = await setPostStatus(slug, action === "pub" ? "published" : "draft");
+      if (!result.ok) {
+        if (result.reason === "not_found") return `❓ No post with slug "${slug}".`;
+        if (result.reason === "needs_bilingual_title")
+          return "⚠️ Needs BOTH an Arabic and an English title first.";
+        return "⚠️ Needs BOTH an Arabic and an English body first.";
       }
-      await getDb().update(posts).set({ status: "draft", updatedAt: new Date() }).where(eq(posts.id, row.id));
-      return `🟡 Unpublished ${slug} (back to draft).`;
+      return action === "pub" ? `🟢 Published ${slug}.` : `🟡 Unpublished ${slug} (back to draft).`;
     }
     default:
       return "❓ Usage: /blog list | new <slug> | title|excerpt|body <slug> ar|en <text> | pub|unpub <slug>";
@@ -256,15 +257,11 @@ async function projectCmd(action: string, rest: string): Promise<string> {
     }
     case "pub":
     case "unpub": {
-      const [row] = await getDb().select().from(projects).where(eq(projects.slug, slug)).limit(1);
-      if (!row) return `❓ No project with slug "${slug}".`;
-      if (action === "pub" && (!row.titleAr || !row.titleEn)) {
+      const result = await setProjectStatus(slug, action === "pub" ? "published" : "draft");
+      if (!result.ok) {
+        if (result.reason === "not_found") return `❓ No project with slug "${slug}".`;
         return "⚠️ Needs BOTH an Arabic and an English title first.";
       }
-      await getDb()
-        .update(projects)
-        .set({ status: action === "pub" ? "published" : "draft", updatedAt: new Date() })
-        .where(eq(projects.id, row.id));
       return action === "pub" ? `🟢 Published project ${slug}.` : `🟡 Unpublished project ${slug}.`;
     }
     default:
@@ -310,10 +307,8 @@ async function testimCmd(action: string, rest: string): Promise<string> {
       const found = await resolveTestimonial(rest);
       if (found === "missing") return `❓ No testimonial matches #${rest}. Try /testim list.`;
       if (found === "ambiguous") return `❓ #${rest} matches several — use 8 characters.`;
-      await getDb()
-        .update(testimonials)
-        .set({ status: action === "pub" ? "published" : "draft", updatedAt: new Date() })
-        .where(eq(testimonials.id, found.id));
+      const result = await setTestimonialStatus(found.id, action === "pub" ? "published" : "draft");
+      if (!result.ok) return `❓ No testimonial matches #${rest}. Try /testim list.`;
       return action === "pub"
         ? `🟢 Published testimonial #${found.id.slice(0, 8)}.`
         : `🟡 Unpublished testimonial #${found.id.slice(0, 8)}.`;
@@ -325,15 +320,13 @@ async function testimCmd(action: string, rest: string): Promise<string> {
 
 async function announceCmd(rest: string): Promise<string> {
   if (rest.trim() === "off") {
-    await getDb().update(announcements).set({ active: false, updatedAt: new Date() });
+    await clearAnnouncements();
     return "🟡 Announcement banner turned off.";
   }
   const [arRaw, enRaw] = rest.split("//").map((s) => s.trim());
   if (!arRaw || !enRaw) return "❓ Usage: /announce <arabic text> // <english text>   (or /announce off)";
   if (arRaw.length > 2000 || enRaw.length > 2000) return "⚠️ Keep each language under 2000 characters.";
-  // Exactly one banner at a time: turn the old ones off in the same step.
-  await getDb().update(announcements).set({ active: false, updatedAt: new Date() });
-  await getDb().insert(announcements).values({ bodyAr: arRaw, bodyEn: enRaw, active: true });
+  await setAnnouncement(arRaw, enRaw);
   return "🟢 Announcement is now live on the site.";
 }
 

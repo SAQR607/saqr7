@@ -15,6 +15,8 @@ import checkoutRouter from "./checkout";
 import webhookRouter from "./webhook";
 import adminConsultationsRouter from "./admin-consultations";
 import adminSupportRouter from "./admin-support";
+import adminStudentsRouter from "./admin-students";
+import adminContentRouter from "./admin-content";
 import contentRouter from "./content";
 import contactRouter from "./contact";
 
@@ -54,6 +56,10 @@ router.use("/admin/finance", adminFinanceRouter);
 router.use("/admin/consultations", adminConsultationsRouter);
 // Support inbox (M8) — answer/close student tickets.
 router.use("/admin/support", adminSupportRouter);
+// Students & enrollments roster (redesign) — read-only.
+router.use("/admin/students", adminStudentsRouter);
+// Content CMS REST (redesign) — same gates as the Telegram bot commands.
+router.use("/admin/content", adminContentRouter);
 router.use("/admin", adminRouter);
 
 export default router;
