@@ -64,6 +64,8 @@ const isLocale = (v: string | undefined): v is Language => v === "ar" || v === "
 function LanguageGate() {
   const [location, navigate] = useLocation();
   const search = useSearch(); // keeps ?token=... across the locale redirect
+  // Preserve the hash too (Telegram may deliver launch data there).
+  const hash = typeof window !== "undefined" ? window.location.hash : "";
   const match = location.match(/^\/(ar|en)(\/.*)?$/);
   const urlLang = match?.[1];
 
@@ -75,7 +77,7 @@ function LanguageGate() {
     // "/" and legacy unprefixed paths → same page under the right locale.
     const qs = search ? `?${search}` : "";
     return (
-      <Redirect to={`/${detectLanguage()}${location === "/" ? "" : location}${qs}`} />
+      <Redirect to={`/${detectLanguage()}${location === "/" ? "" : location}${qs}${hash}`} />
     );
   }
 

@@ -11,6 +11,7 @@ import { pool } from "@workspace/db";
 import { logger } from "../lib/logger";
 import { createUpdateHandler, type TelegramUpdate } from "./handler";
 import { runAdminCommand } from "./commands";
+import { commandPayloads, menuButtonPayload } from "./menu";
 import { acquirePollLock, type PollLock } from "./lock";
 
 const API_BASE = `https://api.telegram.org/bot${botEnv.TELEGRAM_BOT_TOKEN}`;
@@ -83,6 +84,24 @@ async function main(): Promise<void> {
         "Remove it manually (deleteWebhook) if you really intend to poll.",
     );
     process.exit(1);
+  }
+
+  // 2b) Register the command menu (en + ar) and the Mini App menu button.
+  //     A failure here must not stop polling — log and continue.
+  try {
+    const { english, arabic } = commandPayloads();
+    await callApi("setMyCommands", { commands: english });
+    await callApi("setMyCommands", { commands: arabic, language_code: "ar" });
+    await callApi(
+      "setChatMenuButton",
+      menuButtonPayload(botEnv.TELEGRAM_MINI_APP_URL),
+    );
+    logger.info("bot command menu and menu button registered");
+  } catch (err) {
+    logger.warn(
+      { message: err instanceof Error ? err.message : String(err) },
+      "menu registration failed; polling continues",
+    );
   }
 
   // 3) Single-instance lease: a session-level Postgres advisory lock held on

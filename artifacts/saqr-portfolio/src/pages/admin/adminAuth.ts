@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/siteConfig";
+import { getLaunchData } from "./launchData";
 
 declare global {
   interface Window {
@@ -40,13 +41,15 @@ function loadTelegramScript(): Promise<void> {
 }
 
 /**
- * initData from the official SDK; falls back to the URL when a launch leaves
- * `tgWebAppData` in query/hash and the SDK did not pick it up (observed on
- * Telegram Desktop cache-reuse launches, 2026-12-10 staging).
+ * initData precedence: raw value from the official Telegram SDK, then the
+ * value captured at boot (query or hash — see launchData.ts), then the live
+ * URL as a last resort. `initDataUnsafe` is never used for authentication.
  */
 function readInitData(): string {
   const direct = window.Telegram?.WebApp?.initData;
   if (direct) return direct;
+  const captured = getLaunchData();
+  if (captured) return captured;
   const fromSearch = new URLSearchParams(window.location.search).get("tgWebAppData");
   if (fromSearch) return fromSearch;
   return new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData") ?? "";

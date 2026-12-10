@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "ai-search-visibility": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "137dab6cacef13af6f48a542827dd9f0554357159dc698d510666e45520c7bd5",
+      "skillPath": "skills/marketing/ai-search-visibility/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "cro": {
+      "commit": "ebd1d8dd6ef036680234338a867900de1d8f22f2",
+      "computedHash": "399fd9af5073844231f86dbd652e76099acc26d7d83b3aedd9a2d5a869002a59",
+      "skillPath": "cro/SKILL.md",
+      "source": "antoineghigny/agent-skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "seo-master": {
+      "commit": "7a3b3d5c6d6da28f4478e02341246e3dd5d4fd86",
+      "computedHash": "711796583f99579391bddc5d2998eb86ecffb2ec20c565cb29fd1ff61d624028",
+      "skillPath": "skills/seo-master/SKILL.md",
+      "source": "shihabshahrier/seo-master-skill",
+      "sourceType": "github"
+    },
+    "telegram-webapps": {
+      "commit": "f82df26d58e47e9ff7825b6332c70fbcf14d71de",
+      "computedHash": "d651861c07f8f06b89efee53f3322e0dc03e69c28dbc98197b4bc97b5b4ace32",
+      "skillPath": ".agents/skills/telegram-webapps/SKILL.md",
+      "source": "yaniv-golan/telegram-webapps-skill",
+      "sourceType": "github"
+    },
+    "ux-audit": {
+      "commit": "f07ff7607039a846fba1e711bb99716a68b12f34",
+      "computedHash": "fcc7ed69ecb122ff0f95f667121fed16c1d37b83e49d5cf306ca65dfe34c4bb5",
+      "skillPath": "SKILL.md",
+      "source": "paulunemoon/ux-audit-skill",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
