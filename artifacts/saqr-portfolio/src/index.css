@@ -107,7 +107,9 @@
   --popover-foreground: 222 42% 12%;
   --popover-border: 40 20% 88%;
 
-  --primary: 43 84% 36%;
+  /* 31% (not 36%) so gold clears WCAG AA both as text on paper (4.63:1)
+     and under white button labels (4.82:1). shortcut: dark theme keeps 48%. */
+  --primary: 43 84% 31%;
   --primary-foreground: 0 0% 100%;
   --primary-border: 43 84% 30%;
 
@@ -241,6 +243,9 @@ html[dir="rtl"] {
 
   html {
     scroll-behavior: smooth;
+    /* Kill double-tap zoom delay and the default grey tap flash. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Display face for headings — Latin only; Arabic routes override above. */

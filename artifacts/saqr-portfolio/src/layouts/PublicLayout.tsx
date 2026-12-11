@@ -16,9 +16,15 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded"
+      >
+        Skip to main content
+      </a>
       <AnnouncementBanner />
       <Navbar />
-      <main className="flex-1 w-full">{children}</main>
+      <main id="main" className="flex-1 w-full">{children}</main>
       <Suspense fallback={null}>
         <Footer />
         <FloatingContact />

@@ -5,7 +5,6 @@ import { ThemeProvider } from "next-themes";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Analytics } from "@vercel/analytics/react";
 import NotFound from "@/pages/not-found";
 import PublicLayout from "@/layouts/PublicLayout";
 import {
@@ -151,7 +150,6 @@ function App() {
               <LanguageGate />
             </WouterRouter>
             <Toaster />
-            <Analytics />
           </MotionConfig>
         </TooltipProvider>
       </QueryClientProvider>

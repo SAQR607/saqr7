@@ -149,6 +149,10 @@ async function main() {
   const routes = LOCALES.flatMap((loc) =>
     [...STATIC_ROUTES, ...dynamic].map((r) => `/${loc}${r}`),
   );
+  // Root (x-default, auto-detect) is rendered LAST and overwrites
+  // dist/public/index.html — it is both the real homepage URL and the SPA
+  // fallback, and prerendered HTML still ships the boot scripts.
+  routes.push("/");
 
   const server = await startServer();
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -156,6 +160,10 @@ async function main() {
     executablePath: chrome,
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    // Deterministic language for the unprefixed root render (it redirects
+    // client-side by navigator.language).
+    defaultViewport: { width: 1280, height: 900 },
+    locale: "en-US",
   });
 
   let written = 0;
@@ -164,15 +172,35 @@ async function main() {
     await page.setViewport({ width: 1280, height: 900 });
     for (const route of routes) {
       try {
+        if (route === "/") {
+          // Root auto-detects language; seed EN so the x-default render is
+          // deterministic regardless of the headless browser's locale.
+          await page.evaluateOnNewDocument(() => {
+            try {
+              localStorage.setItem("saqr.lang", "en");
+            } catch {
+              /* ignore */
+            }
+          });
+        }
         await page.goto(`${origin}${route}`, {
           waitUntil: "networkidle0",
           timeout: 30_000,
         });
         await new Promise((r) => setTimeout(r, 400)); // late fetches
         const html = await page.content();
+        // Root redirects client-side to /en|/ar; its canonical must stay the
+        // unprefixed x-default URL, not the redirect target.
+        const finalHtml =
+          route === "/"
+            ? html.replace(
+                /(<link rel="canonical" href=")[^"]*(")/,
+                `$1${BASE}/$2`,
+              )
+            : html;
         const out = path.join(DIST, route, "index.html");
         await mkdir(path.dirname(out), { recursive: true });
-        await writeFile(out, html, "utf8");
+        await writeFile(out, finalHtml, "utf8");
         written += 1;
         console.log(`prerender: ${route}`);
       } catch (err) {

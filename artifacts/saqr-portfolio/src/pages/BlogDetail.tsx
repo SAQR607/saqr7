@@ -104,7 +104,6 @@ export default function BlogDetail() {
           <ArrowLeft className="size-4" /> {b.back}
         </Link>
         <header className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-bold">{title}</h1>
           {post.publishedAt && (
             <p className="text-sm text-muted-foreground">
               {new Date(post.publishedAt).toLocaleDateString(locale, {

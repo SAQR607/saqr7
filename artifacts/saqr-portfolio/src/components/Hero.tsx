@@ -139,6 +139,8 @@ export default function Hero() {
                 <img
                   src="/profile.png"
                   alt={t.hero.name}
+                  width={280}
+                  height={373}
                   className="w-full h-full object-cover object-top"
                   loading="eager"
                   onError={(e) => {

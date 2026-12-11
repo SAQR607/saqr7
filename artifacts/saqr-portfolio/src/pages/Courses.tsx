@@ -64,7 +64,15 @@ export default function Courses() {
           <span className="sr-only">{c.loading}</span>
         </div>
       )}
-      {items?.length === 0 && <p className="text-center text-muted-foreground py-16">{c.empty}</p>}
+      {items?.length === 0 && (
+        <div className="text-center space-y-4 py-16">
+          <p className="text-muted-foreground">{c.empty}</p>
+          {/* CRO: empty catalog is a dead end — offer the live alternative. */}
+          <Button variant="outline" onClick={() => navigate("/consultations")}>
+            {lang === "ar" ? "احجز استشارة بدلاً من ذلك" : "Book a consultation instead"}
+          </Button>
+        </div>
+      )}
       {items && items.length > 0 && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((course) => (

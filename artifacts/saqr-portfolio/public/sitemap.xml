@@ -2,6 +2,7 @@
 <!-- Static routes only; scripts/prerender.mjs extends the built copy with
      published course/blog/live/consultation slugs after each deploy. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.saqr7.tech/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://www.saqr7.tech/en/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://www.saqr7.tech/ar/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://www.saqr7.tech/en/courses/</loc><lastmod>2026-12-10</lastmod></url>

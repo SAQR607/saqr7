@@ -97,6 +97,8 @@ export default function Navbar() {
               <img
                 src={logoImg}
                 alt="SAQR Logo"
+                width={36}
+                height={36}
                 className="h-full w-full object-contain"
               />
             </div>

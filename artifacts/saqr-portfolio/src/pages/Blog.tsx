@@ -45,11 +45,6 @@ export default function Blog() {
       kicker={lang === "ar" ? "المدوّنة" : "Journal"}
     >
       <div className="max-w-3xl mx-auto space-y-8 pt-4">
-        <div className="text-center space-y-3">
-          <h1 className="text-3xl md:text-4xl font-bold">{b.heading}</h1>
-          <p className="text-muted-foreground">{b.subheading}</p>
-        </div>
-
         {error && (
           <div className="text-center space-y-4">
             <p className="text-muted-foreground">{b.error}</p>

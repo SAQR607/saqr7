@@ -1,0 +1,23 @@
+# SAQR — Ibrahim Ahmed
+
+> Ibrahim Ahmed (SAQR) is a software engineer, automation architect and technical educator based in Egypt. He builds backend systems, APIs, n8n workflow automation and AI systems for businesses, and teaches through recorded courses and live training in Arabic and English. Prices are in EGP.
+
+All pages are available in English (`/en/...`) and Arabic (`/ar/...`). The unprefixed URL auto-detects the visitor's language.
+
+## Main pages
+
+- [Home](https://www.saqr7.tech/en/): Overview of the two journeys — for learners and for businesses.
+- [Recorded courses](https://www.saqr7.tech/en/courses/): Self-paced courses with lifetime access, priced in EGP.
+- [Live training](https://www.saqr7.tech/en/live-training/): Scheduled live programs.
+- [Consultations & booking](https://www.saqr7.tech/en/consultations/): One-on-one sessions with schedule, prices and cancellation rules.
+- [Technical services](https://www.saqr7.tech/en/services/): Websites and apps, backend and API development, n8n automation, AI systems, code review, consulting.
+- [Projects](https://www.saqr7.tech/en/projects/): Case studies and portfolio.
+- [Blog](https://www.saqr7.tech/en/blog/): Articles and updates.
+- [About](https://www.saqr7.tech/en/about/): Biography and background.
+- [Contact](https://www.saqr7.tech/en/contact/): Contact options.
+
+## Legal
+
+- [Privacy](https://www.saqr7.tech/en/privacy/)
+- [Terms](https://www.saqr7.tech/en/terms/)
+- [Refunds](https://www.saqr7.tech/en/refunds/)

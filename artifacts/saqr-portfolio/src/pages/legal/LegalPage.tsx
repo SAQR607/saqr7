@@ -20,8 +20,7 @@ export default function LegalPage({
   return (
     <SimplePage title={title}>
       <article className="max-w-3xl mx-auto space-y-8 pt-4">
-        <header className="space-y-2 text-center">
-          <h1 className="text-3xl md:text-4xl font-bold">{title}</h1>
+        <header className="text-center">
           <p className="text-xs text-muted-foreground">{updated}</p>
         </header>
         <div className="space-y-6">

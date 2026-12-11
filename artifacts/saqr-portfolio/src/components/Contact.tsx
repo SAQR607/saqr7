@@ -86,7 +86,7 @@ export default function Contact() {
   };
 
   const inputCls = (field: keyof FormData) =>
-    `w-full bg-foreground/5 border rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all ${
+    `w-full bg-foreground/5 border rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors ${
       errors[field] ? "border-red-500/60" : "border-foreground/10 hover:border-foreground/20"
     }`;
 
