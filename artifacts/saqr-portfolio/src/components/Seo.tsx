@@ -6,9 +6,9 @@ const BRAND = "SAQR";
 
 /**
  * Per-route document head: title (≤60 chars with brand suffix when it fits),
- * meta description, canonical, Open Graph/Twitter and robots. Locale lives in
- * localStorage (not the URL), so hreflang alternates are intentionally omitted
- * — one canonical per page is the honest signal here.
+ * meta description, canonical, hreflang (locale lives in the path), Open
+ * Graph/Twitter and robots. All URLs use the trailing-slash form — nginx
+ * 301s directory routes to it, so canonical/hreflang/sitemap must match.
  */
 export function useSeo(opts: {
   title: string;
@@ -47,9 +47,10 @@ export function useSeo(opts: {
         return m;
       });
 
-    // Brand suffix only when the total still fits the 60-char budget.
+    // Brand suffix only when the title doesn't already carry it and fits 60.
+    const hasBrand = title.toLowerCase().includes(BRAND.toLowerCase());
     const full = `${title} | ${BRAND}`;
-    document.title = full.length <= 60 ? full : title;
+    document.title = hasBrand || full.length > 60 ? title : full;
 
     if (description) {
       meta("description").setAttribute("content", description);
@@ -62,7 +63,9 @@ export function useSeo(opts: {
     og("og:type").setAttribute("content", type);
     document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
 
-    const url = `${ORIGIN}${path === "/" ? "/" : path}`;
+    // One URL form sitewide: trailing slash (root excluded) to match nginx.
+    const norm = path === "/" ? "/" : path.endsWith("/") ? path : `${path}/`;
+    const url = `${ORIGIN}${norm}`;
     og("og:url").setAttribute("content", url);
     set('link[rel="canonical"]', "href", url, () => {
       const l = document.createElement("link");
@@ -72,11 +75,10 @@ export function useSeo(opts: {
 
     // hreflang: locale lives in the path, so the AR/EN pair is a real URL swap;
     // x-default is the unprefixed URL, which auto-detects the language.
-    const m = path.match(/^(\/(ar|en))?(\/.*)?$/);
-    const rest = m?.[3] ?? "/";
+    const rest = norm.replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
     const pair = {
-      en: `${ORIGIN}/en${rest === "/" ? "" : rest}`,
-      ar: `${ORIGIN}/ar${rest === "/" ? "" : rest}`,
+      en: `${ORIGIN}/en${rest}`,
+      ar: `${ORIGIN}/ar${rest}`,
       "x-default": `${ORIGIN}${rest}`,
     };
     for (const [langCode, href] of Object.entries(pair)) {

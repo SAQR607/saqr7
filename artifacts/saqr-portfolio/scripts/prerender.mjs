@@ -192,7 +192,7 @@ async function main() {
   );
   const dynamicUrls = LOCALES.flatMap((loc) =>
     dynamic.map(
-      (r) => `  <url><loc>${BASE}/${loc}${r}</loc><lastmod>${new Date()
+      (r) => `  <url><loc>${BASE}/${loc}${r}/</loc><lastmod>${new Date()
         .toISOString()
         .slice(0, 10)}</lastmod></url>`,
     ),
