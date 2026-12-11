@@ -1,10 +1,10 @@
 # SAQR Platform — Implementation Status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Current milestone
 
-All planned development milestones (M0–M9) are implemented, tested (165/165), built, committed and pushed, **and deployed to staging on the owner's Hostinger KVM 2 VPS behind real HTTPS at `https://www.saqr7.tech`** (commit `2a48737` + pnpm pin). Staging evidence: real PostgreSQL (38 tables migrated), real Telegram bot (`saqr_mange_bot`) verified, register/login/session cookie over HTTPS verified, contact form delivered to owner Telegram (HTTP 200 = Telegram accepted), Resend API key wired and accepting verification-email sends, daily `pg_dump` backup timer with a proven restore (38 tables re-imported cleanly). Remaining integration blockers are owner-provisioned credentials only: XPay sandbox/merchant approval, R2 (video worker stays disabled), Google Meet/Calendar, Resend sending-domain/inbox confirmation, and a real-device Mini App open.
+All planned development milestones (M0–M9) are implemented, tested (188/188), built, committed and pushed, **and deployed to staging on the owner's Hostinger KVM 2 VPS behind real HTTPS at `https://www.saqr7.tech`**. On 2026-12-11 the full redesign batch shipped on top: bilingual editorial website redesign, Telegram Mini App admin redesign, bot quick-action menu, SEO/GEO/AI-search readiness (prerendered HTML, llms.txt, hreflang/canonical, soft-404 fix), and UX/CRO/accessibility audit fixes — all verified against raw live HTTP responses. Remaining integration blockers are owner-provisioned credentials only: XPay sandbox/merchant approval, R2 (video worker stays disabled), Google Meet/Calendar, Resend sending-domain/inbox confirmation, Search Console/Bing, and two owner-side confirmations (real-device Mini App open; bot menu-button visual check). See `docs/redesign-delivery-report.md` for the full delivery evidence.
 
 ## Completed
 
@@ -302,6 +302,19 @@ Verified over real HTTPS on 2026-12-10 (evidence = live server responses, not lo
 - **Backups**: `saqr-backup.timer` daily 03:17 UTC `pg_dump` → `/var/backups/saqr` (14-day retention, same-host disk only — shortcut: add off-server copy when cloud storage credentials arrive). Restore verified once: dump re-imported into a scratch DB, 38 tables, then dropped.
 - **Pre-existing services** (`barqh`, `trafficshield`, `tradesol`, `ghostsend`) checked still active after every change.
 
+## Redesign batch (2026-12-11) — shipped
+
+Executed in the directive order INSTALL SKILLS → FIX TELEGRAM → REDESIGN ADMIN → REDESIGN WEBSITE → SEO/GEO → TEST → DEPLOY → DELIVER:
+
+- **Skills installed** (project-level `.agents/skills/`, `npx skills add -a opencode`): frontend-design, ux-audit, cro, web-design-guidelines, seo-master, ai-search-visibility, telegram-webapps — all 7 verified, and applied to this work (frontend-design → design system; telegram-webapps → launch fix + menu; seo-master → head tags/prerender; ux-audit → live audit + fixes; cro → conversion analysis; web-design-guidelines → a11y/nits pass; ai-search-visibility → llms.txt/agent readiness).
+- **Telegram launch fix** (`78a00e6`): `launchData.ts` captures `tgWebAppData` before React mounts, strips it from the URL, persists to sessionStorage; `adminAuth.ts` reads SDK → captured → URL; LanguageGate preserves query+hash across the locale redirect. 16 new tests. *Real-device confirmation still pending — do not treat as verified until the owner's launch authenticates.*
+- **Bot redesign** (`78a00e6`): persistent 4×2 quick-action keyboard with real web_app deep-links, text commands, `setMyCommands` en+ar (verified live via `getMyCommands` for default/en/ar), `/help`. Menu-button (`setChatMenuButton` web_app) set calls return `ok:true` but read back as default — blocked on Telegram API behavior, needs owner visual check.
+- **Website redesign** (`8b03f4e`, `d341774`): Space Grotesk + IBM Plex Sans/Arabic/Mono, warm-paper light / deep-navy dark, gold primary, 6px radius; two-journey navbar + column footer; new homepage (hero, dual CTAs, journeys, live data with honest empty states); editorial `SimplePage` system (kicker + display + rule + lede) across 20+ routes; course purchase journey (schema + migration 0009 `course_translations` audience/outcomes/requirements/materials + admin editor + public render + round-trip test).
+- **Admin Mini App redesign** (`8b1aaa0`): section nav chips, overview with real pending-action data, Students roster, Content CMS screen (posts/projects/testimonials/banner) behind shared `lib/content-admin.ts` gates, `content:read/write/publish` (publish owner-only), new tests.
+- **SEO/GEO/AI-search** (`815944a`, `299beff`, `391975c`): per-route `useSeo` head tags (title budget + brand suffix, description, canonical, AR/EN hreflang + x-default, robots, OG/Twitter) with trailing-slash URLs matching nginx; robots.txt with explicit AI-crawler allows; sitemap (26+ URLs incl. root x-default); Course/Article JSON-LD from real data only; `scripts/prerender.mjs` renders 27 routes (both locales + root) to static HTML with local Chrome, extends sitemap; `llms.txt`; nginx soft-404 fix (unknown paths → real 404, known SPA surfaces → shell) — all verified by raw HTTP (200/404, titles, canonical, hreflang, root 345 words no-JS).
+- **Audits + fixes** (`391975c`, `0ff2110`): ux-audit quick pass (`ux-audit-quick-2026-12-11.md`) → removed dead Vercel Analytics script, fixed duplicate `<h1>`/lede on Blog/Projects/BlogDetail/LegalPage, light-theme `--primary` 36%→31% for WCAG AA (4.63:1 text, 4.82:1 fill), `.u-label` inherits, skip-link + `id="main"`; CRO pass (`cro-analysis-2026-12-11.md`) → empty-catalog dead-end fixed with "Book a consultation instead" fallback CTA; web-design-guidelines pass → ellipsis nits, tap-highlight/`touch-action`, image dimensions, `transition-all`→`transition-colors`.
+- **Tests**: 182 api-server + 6 launchData = **188 pass, 0 fail**; typecheck green; `pnpm run build` green (secrets:scan → typecheck → 3 builds).
+
 ## Next milestone
 
 **External-service integration** — staging is live; the remaining work is credential-bound: XPay sandbox keys → first sandbox checkout, R2 token → enable `saqr-video` + payment-proof uploads, Google API credentials → Meet/Calendar links, Resend domain verification → confirm inbox delivery, then one real-device Mini App open. Then the final delivery report.
@@ -312,6 +325,9 @@ Verified over real HTTPS on 2026-12-10 (evidence = live server responses, not lo
 - XPay sandbox/merchant approval — checkout answers honest 503 `xpay_not_configured`; no live payments.
 - Cloudflare Worker edge playback auth requires Cloudflare account access (Express playback route is the tested local/dev fallback).
 - Google Meet/Calendar credentials — links are admin-pasted until then (no-op calendar by design).
+- **Bot menu-button (`setChatMenuButton` web_app)**: set calls return `ok:true` but `getChatMenuButton` reads back the default `commands`/`default` type; explicit `type:"web_app"` payloads rejected (`can't find field "text"`). Commands registration IS verified working. Abandoned after 2 attempts — needs a visual check in the owner's Telegram client; if the button doesn't appear, the 4×2 keyboard + commands still deliver every action.
+- **Real-device Telegram Mini App auth**: fix is deployed but unproven — must not be claimed resolved until a real Telegram launch (Desktop + Android) authenticates.
+- **Search Console / Bing Webmaster**: verification token is an owner-pending credential — no index monitoring claims made until connected.
 
 ## Latest commits
 
@@ -325,8 +341,16 @@ Verified over real HTTPS on 2026-12-10 (evidence = live server responses, not lo
 - `f2b5df9` Milestone 6: live training — kind=live programs, computed seats + registration windows, session schedule, gated Meet/recording links, reminders, Mini App live settings, 132 tests
 - Milestone 7: consultations & booking — types/slots/bookings, booking orders through the M5 pipeline, cancellation windows, Telegram schedule commands, 147 tests
 - Milestone 8: student dashboard — progress + learn API, invoices/files, account + password with session revocation, support inbox, lesson player (hls.js over M4 tokens), 159 tests (`3accfe7`)
-- Milestone 9: website content — content schema (0008), Telegram CMS with bilingual publish gates, public content API, Express contact endpoint, real blog/projects/testimonials/legal pages + announcement banner, 165 tests (this commit)
+- Milestone 9: website content — content schema (0008), Telegram CMS with bilingual publish gates, public content API, Express contact endpoint, real blog/projects/testimonials/legal pages + announcement banner, 165 tests
+- `78a00e6` Telegram launch fix + bot quick-action menu (16 new tests → 181+6)
+- `8b03f4e` Redesign foundation + homepage + course purchase journey (migration 0009)
+- `8b1aaa0` Admin Mini App redesign + content CMS REST + students roster
+- `d341774` Editorial page system (SimplePage kicker/display/rule/lede across 20+ pages)
+- `815944a` SEO/GEO foundation (useSeo head tags, robots with AI allows, sitemap, JSON-LD, prerender script)
+- `299beff` Trailing-slash canonical/hreflang/sitemap + root canonical + title fixes
+- `391975c` Audit fixes: AA light-theme gold, skip link, no duplicate h1s, remove dead Vercel Analytics, prerender root x-default, llms.txt, empty-state CTA, guideline nits
+- `0ff2110` CRO analysis of live homepage
 
 ## Next concrete action
 
-Owner: (1) open `saqr_mange_bot` → `/admin` once on a real device (HTTPS is live) to close the M2 live Mini-App check, and confirm a verification email arrives (Resend dashboard); (2) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and register the webhook `https://www.saqr7.tech/api/webhooks/xpay` in the XPay dashboard, then run a sandbox purchase end-to-end; (3) R2 token for video + payment proofs (`docs/cloudflare-r2-setup.md`) → `saqr-video` gets enabled; (4) Google API credentials (Meet + Calendar) — until then links are admin-provided; (5) optional: off-server backup destination. Live payments stay disabled until merchant approval AND wallet settlement are confirmed.
+Owner: (1) open `saqr_mange_bot` → `/admin` once on a real device (Desktop + Android) and confirm the session authenticates — this closes the launch-fix check; (2) glance at the bot's persistent keyboard/menu button and confirm it shows in the client; (3) provide XPay **sandbox** keys (`XPAY_SECRET_KEY`, `XPAY_PUBLISHABLE_KEY`, `XPAY_WEBHOOK_SECRET`, `XPAY_MODE=sandbox`) and register the webhook `https://www.saqr7.tech/api/webhooks/xpay`, then run a sandbox purchase; (4) R2 token for video + payment proofs (`docs/cloudflare-r2-setup.md`) → `saqr-video` enabled; (5) Google API credentials (Meet + Calendar); (6) Search Console/Bing verification tokens; (7) optional: off-server backup destination. Publish the first real course/consultation type through the admin to fill the intentionally-honest empty states. Live payments stay disabled until merchant approval AND wallet settlement are confirmed.
