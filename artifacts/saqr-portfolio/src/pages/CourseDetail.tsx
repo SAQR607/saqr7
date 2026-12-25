@@ -134,7 +134,7 @@ export default function CourseDetailPage() {
             url: `https://www.saqr7.tech/${lang}/courses/${course.slug}`,
             provider: {
               "@type": "Person",
-              name: "Ibrahim Ahmed",
+              name: "SAQR",
               url: "https://www.saqr7.tech",
             },
             offers: {

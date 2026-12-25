@@ -8,7 +8,7 @@ export default function FloatingContact() {
   const { lang } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
-  const tooltip = lang === "ar" ? "تواصل الآن" : "Chat now";
+  const tooltip = lang === "ar" ? "ناقش مشروعك" : "Discuss your project";
 
   useEffect(() => {
     const handle = () => setIsVisible(window.scrollY > 300);
@@ -48,7 +48,7 @@ export default function FloatingContact() {
             whileTap={{ scale: 0.95 }}
             onMouseEnter={() => setShowTooltip(true)}
             onMouseLeave={() => setShowTooltip(false)}
-            className="w-14 h-14 rounded-full bg-[#25D366] flex items-center justify-center shadow-[0_4px_24px_rgba(37,211,102,0.4)] text-white"
+            className="w-14 h-14 rounded-full bg-primary flex items-center justify-center shadow-[0_4px_24px_var(--nav-shadow)] text-primary-foreground"
             aria-label={tooltip}
           >
             <MessageCircle className="w-7 h-7" />

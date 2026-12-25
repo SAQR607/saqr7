@@ -212,12 +212,44 @@ export default function HomeContent() {
 
   return (
     <>
+      {/* ── Services ─────────────────────────────────────────────────────── */}
+      <section className="u-rule u-section">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHead
+            label={isAr ? "الخدمات التقنية" : "Technical services"}
+            title={isAr ? "ماذا تبني SAQR للأعمال" : "What SAQR builds for businesses"}
+            action={{ to: "/services", label: isAr ? "كل الخدمات" : "All services" }}
+          />
+          <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3 border border-border">
+            {SERVICES.map((s) => {
+              const copy = isAr ? s.ar : s.en;
+              const Icon = s.icon;
+              return (
+                <div key={s.key} className="bg-background p-6 flex flex-col gap-3">
+                  <Icon className="h-5 w-5 text-primary" aria-hidden />
+                  <h3 className="font-semibold">{copy.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed flex-1">{copy.body}</p>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-6">
+            <Button asChild className="font-semibold u-btn bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Link to="/contact" className="inline-flex items-center gap-2">
+                {isAr ? "ناقش مشروعك أولًا" : "Discuss your project first"}
+                <Arrow className="h-4 w-4" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* ── Featured courses ─────────────────────────────────────────────── */}
       <section className="u-rule u-section">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHead
-            label={isAr ? "الدورات المسجّلة" : "Recorded courses"}
-            title={isAr ? "ابدأ من هنا" : "Start here"}
+            label={isAr ? "التعلّم" : "Learning"}
+            title={isAr ? "دورات مسجّلة وتدريب مباشر" : "Recorded courses & live training"}
             action={{ to: "/courses", label: isAr ? "كل الدورات" : "All courses" }}
           />
           {coursesError && (
@@ -269,38 +301,6 @@ export default function HomeContent() {
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* ── Services ─────────────────────────────────────────────────────── */}
-      <section className="u-rule u-section">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHead
-            label={isAr ? "الخدمات التقنية" : "Technical services"}
-            title={isAr ? "ما الذي أبنيه للأعمال" : "What I build for businesses"}
-            action={{ to: "/services", label: isAr ? "كل الخدمات" : "All services" }}
-          />
-          <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3 border border-border">
-            {SERVICES.map((s) => {
-              const copy = isAr ? s.ar : s.en;
-              const Icon = s.icon;
-              return (
-                <div key={s.key} className="bg-background p-6 flex flex-col gap-3">
-                  <Icon className="h-5 w-5 text-primary" aria-hidden />
-                  <h3 className="font-semibold">{copy.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed flex-1">{copy.body}</p>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-6">
-            <Button asChild className="font-semibold u-btn bg-primary hover:bg-primary/90 text-primary-foreground">
-              <Link to="/consultations" className="inline-flex items-center gap-2">
-                {isAr ? "احجز استشارة قبل البدء" : "Book a consultation first"}
-                <Arrow className="h-4 w-4" aria-hidden />
-              </Link>
-            </Button>
-          </div>
         </div>
       </section>
 

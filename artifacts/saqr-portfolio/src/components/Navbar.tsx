@@ -5,46 +5,32 @@ import { Menu, X, Globe, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useLanguage } from "@/i18n";
 import { Button } from "@/components/ui/button";
-import logoImg from "@assets/ChatGPT_Image_Apr_26,_2026,_01_49_42_AM_1782822582781.png";
+import Logo from "@/components/Logo";
 
 /**
- * Site navigation — two clear journeys, no crowded mega-menus:
- *  LEARN  (courses / live training / blog)
- *  WORK   (services / consultations / projects)
- * plus About, contact, language, theme and sign-in.
+ * Primary navigation — B2B commercial journey first (spec §9.1):
+ * Home · Services · Projects · How We Work · Insights · About · Contact
+ * Secondary learning: Courses · Live Training · Learning (student dashboard)
+ * Primary CTA: "Discuss your project" → /contact
  */
-const groups = (lang: "ar" | "en") => [
-  {
-    key: "learn",
-    title: lang === "ar" ? "التعلّم" : "Learn",
-    links: [
-      { to: "/courses", label: lang === "ar" ? "الدورات" : "Courses" },
-      { to: "/live-training", label: lang === "ar" ? "التدريب المباشر" : "Live Training" },
-      { to: "/blog", label: lang === "ar" ? "المدونة" : "Blog" },
-    ],
-  },
-  {
-    key: "work",
-    title: lang === "ar" ? "الخدمات" : "Work",
-    links: [
-      { to: "/services", label: lang === "ar" ? "الخدمات التقنية" : "Services" },
-      { to: "/consultations", label: lang === "ar" ? "الاستشارات" : "Consultations" },
-      { to: "/projects", label: lang === "ar" ? "المشاريع" : "Projects" },
-    ],
-  },
-  {
-    key: "about",
-    title: lang === "ar" ? "الشركة" : "About",
-    links: [
-      { to: "/about", label: lang === "ar" ? "من أنا" : "About" },
-      { to: "/contact", label: lang === "ar" ? "تواصل" : "Contact" },
-      { to: "/login", label: lang === "ar" ? "دخول الطلاب" : "Student sign in" },
-    ],
-  },
+const primaryLinks = (lang: "ar" | "en") => [
+  { to: "/", label: lang === "ar" ? "الرئيسية" : "Home" },
+  { to: "/services", label: lang === "ar" ? "الخدمات" : "Services" },
+  { to: "/projects", label: lang === "ar" ? "المشاريع" : "Projects" },
+  { to: "/process", label: lang === "ar" ? "كيف نعمل" : "How We Work" },
+  { to: "/blog", label: lang === "ar" ? "الرؤى" : "Insights" },
+  { to: "/about", label: lang === "ar" ? "من نحن" : "About" },
+  { to: "/contact", label: lang === "ar" ? "تواصل" : "Contact" },
+];
+
+const learningLinks = (lang: "ar" | "en") => [
+  { to: "/courses", label: lang === "ar" ? "الدورات" : "Courses" },
+  { to: "/live-training", label: lang === "ar" ? "التدريب المباشر" : "Live Training" },
+  { to: "/dashboard", label: lang === "ar" ? "التعلّم" : "Learning" },
 ];
 
 export default function Navbar() {
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang } = useLanguage();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -74,13 +60,12 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the mobile menu whenever the route changes.
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location]);
 
-  const flat = groups(lang).flatMap((g) => g.links);
   const isDark = mounted && (resolvedTheme ?? theme) === "dark";
+  const cta = lang === "ar" ? "ناقش مشروعك" : "Discuss your project";
 
   return (
     <motion.header
@@ -90,41 +75,29 @@ export default function Navbar() {
       data-scrolled={scrolled ? "true" : "false"}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand — logo + wordmark */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="h-9 w-9 rounded overflow-hidden">
-              <img
-                src={logoImg}
-                alt="SAQR Logo"
-                width={36}
-                height={36}
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <span className="font-bold text-lg tracking-widest text-gradient uppercase font-display">
-              SAQR
-            </span>
+        <div className="flex items-center justify-between h-16 gap-4">
+          <Link to="/" className="shrink-0" aria-label={lang === "ar" ? "صقر — الرئيسية" : "SAQR — home"}>
+            <Logo lang={lang} />
           </Link>
 
-          {/* Desktop nav — flat, grouped visually by spacing */}
-          <nav className="hidden lg:flex items-center gap-5" aria-label="Primary">
-            {flat.slice(0, 6).map((link) => (
+          <nav className="hidden lg:flex items-center gap-5" aria-label={lang === "ar" ? "التنقل الرئيسي" : "Primary"}>
+            {primaryLinks(lang).map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium"
+                aria-current={location === link.to ? "page" : undefined}
+                className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium whitespace-nowrap"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <button
               onClick={() => setLang(lang === "ar" ? "en" : "ar")}
               aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-              className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-2 py-1"
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-2 py-2"
             >
               <Globe className="h-3.5 w-3.5" />
               {lang === "ar" ? "EN" : "عربي"}
@@ -132,27 +105,20 @@ export default function Navbar() {
             <button
               onClick={() => setTheme(isDark ? "light" : "dark")}
               aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-              className="flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors p-1.5"
+              className="flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors p-2"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <Button
-              asChild
-              size="sm"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm px-4 font-semibold u-btn"
-            >
-              <Link to="/consultations">
-                {lang === "ar" ? "ابدأ مشروعك" : "Start a project"}
-              </Link>
+            <Button asChild size="sm" className="text-sm px-4 font-semibold u-btn">
+              <Link to="/contact">{cta}</Link>
             </Button>
           </div>
 
-          {/* Mobile toggle */}
-          <div className="lg:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-1">
             <button
               onClick={() => setLang(lang === "ar" ? "en" : "ar")}
               aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-              className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground px-2 py-1"
+              className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground px-2 py-2"
             >
               <Globe className="h-3.5 w-3.5" />
               {lang === "ar" ? "EN" : "ع"}
@@ -160,7 +126,7 @@ export default function Navbar() {
             <button
               onClick={() => setTheme(isDark ? "light" : "dark")}
               aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-              className="flex items-center justify-center text-muted-foreground hover:text-foreground p-1.5"
+              className="flex items-center justify-center text-muted-foreground hover:text-foreground p-2"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -168,51 +134,60 @@ export default function Navbar() {
               variant="ghost"
               size="icon"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="h-8 w-8"
+              className="h-10 w-10"
               aria-expanded={isMobileMenuOpen}
-              aria-label="Menu"
+              aria-label={lang === "ar" ? "القائمة" : "Menu"}
             >
-              {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu — grouped by journey */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
             className="lg:hidden overflow-hidden navbar-surface"
             data-scrolled="true"
           >
             <div className="px-4 py-4 space-y-5">
-              {groups(lang).map((group) => (
-                <div key={group.key}>
-                  <div className="u-label px-3 mb-1.5">{group.title}</div>
-                  <div className="space-y-0.5">
-                    {group.links.map((link) => (
-                      <Link
-                        key={link.to}
-                        to={link.to}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="block px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors u-btn"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
+              <nav aria-label={lang === "ar" ? "التنقل الرئيسي" : "Primary"}>
+                <div className="space-y-0.5">
+                  {primaryLinks(lang).map((link) => (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors u-btn"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
                 </div>
-              ))}
-              <div className="pt-3 border-t border-foreground/5">
-                <Button
-                  asChild
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold u-btn"
-                >
-                  <Link to="/consultations" onClick={() => setIsMobileMenuOpen(false)}>
-                    {lang === "ar" ? "ابدأ مشروعك" : "Start a project"}
+              </nav>
+              <nav aria-label={lang === "ar" ? "التعلّم" : "Learning"}>
+                <div className="u-label px-3 mb-1.5">{lang === "ar" ? "التعلّم" : "Learning"}</div>
+                <div className="space-y-0.5">
+                  {learningLinks(lang).map((link) => (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors u-btn"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </nav>
+              <div className="pt-3 border-t border-border">
+                <Button asChild className="w-full font-semibold u-btn">
+                  <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
+                    {cta}
                   </Link>
                 </Button>
               </div>

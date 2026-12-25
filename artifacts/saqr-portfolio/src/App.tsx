@@ -25,6 +25,8 @@ import LiveTrainingDetail from "@/pages/LiveTrainingDetail";
 import Consultations from "@/pages/Consultations";
 import ConsultationsDetail from "@/pages/ConsultationsDetail";
 import Services from "@/pages/Services";
+import ServiceDetail from "@/pages/ServiceDetail";
+import Process from "@/pages/Process";
 import Testimonials from "@/pages/Testimonials";
 import Blog from "@/pages/Blog";
 import BlogDetail from "@/pages/BlogDetail";
@@ -113,7 +115,9 @@ function LanguageGate() {
                 <Route path="/live-training/:slug" component={LiveTrainingDetail} />
                 <Route path="/consultations/:slug" component={ConsultationsDetail} />
                 <Route path="/consultations" component={Consultations} />
+                <Route path="/services/:slug" component={ServiceDetail} />
                 <Route path="/services" component={Services} />
+                <Route path="/process" component={Process} />
                 <Route path="/testimonials" component={Testimonials} />
                 <Route path="/blog/:slug" component={BlogDetail} />
                 <Route path="/blog" component={Blog} />

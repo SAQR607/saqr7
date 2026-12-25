@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { SaqrSymbol } from "@/components/Logo";
 import { useTheme } from "next-themes";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
@@ -117,8 +118,8 @@ export default function AdminShell({
       <header className="sticky top-0 z-40 navbar-surface">
         <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <ShieldCheck className="h-6 w-6 text-primary shrink-0" aria-hidden />
-            <span className="font-bold tracking-widest text-gradient uppercase truncate">
+            <SaqrSymbol className="h-6 w-8 shrink-0" />
+            <span className="font-bold tracking-widest uppercase truncate">
               SAQR Admin
             </span>
           </div>

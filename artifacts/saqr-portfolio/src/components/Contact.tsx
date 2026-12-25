@@ -86,8 +86,8 @@ export default function Contact() {
   };
 
   const inputCls = (field: keyof FormData) =>
-    `w-full bg-foreground/5 border rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors ${
-      errors[field] ? "border-red-500/60" : "border-foreground/10 hover:border-foreground/20"
+    `w-full bg-foreground/5 border rounded-lg px-4 py-3 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors ${
+      errors[field] ? "border-destructive/60" : "border-foreground/10 hover:border-foreground/20"
     }`;
 
   return (
@@ -114,22 +114,22 @@ export default function Contact() {
         >
           {/* Success / Error banners */}
           {status === "success" && (
-            <div className="mb-6 p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-400 text-center font-medium">
+            <div className="mb-6 p-4 rounded-xl bg-primary/10 border border-primary/30 text-primary text-center font-medium">
               {t.contact.successMsg}
             </div>
           )}
           {status === "error" && (
-            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-center font-medium">
+            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-destructive text-center font-medium">
               {t.contact.errorMsg}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="glass-card p-8 rounded-3xl border border-foreground/10 flex flex-col gap-5">
+          <form onSubmit={handleSubmit} noValidate className="glass-card p-8 rounded-xl border border-foreground/10 flex flex-col gap-5">
             {/* Row: Name + Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold mb-2 text-foreground/80">
-                  {t.contact.nameLabel} <span className="text-red-400">*</span>
+                  {t.contact.nameLabel} <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -138,11 +138,11 @@ export default function Contact() {
                   placeholder={t.contact.namePlaceholder}
                   className={inputCls("name")}
                 />
-                {errors.name && <p className="text-xs text-red-400 mt-1">{errors.name}</p>}
+                {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2 text-foreground/80">
-                  {t.contact.emailLabel} <span className="text-red-400">*</span>
+                  {t.contact.emailLabel} <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="email"
@@ -151,7 +151,7 @@ export default function Contact() {
                   placeholder={t.contact.emailPlaceholder}
                   className={inputCls("email")}
                 />
-                {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email}</p>}
+                {errors.email && <p className="text-xs text-destructive mt-1">{errors.email}</p>}
               </div>
             </div>
 
@@ -171,7 +171,7 @@ export default function Contact() {
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2 text-foreground/80">
-                  {t.contact.projectTypeLabel} <span className="text-red-400">*</span>
+                  {t.contact.projectTypeLabel} <span className="text-destructive">*</span>
                 </label>
                 <select
                   value={form.projectType}
@@ -183,14 +183,14 @@ export default function Contact() {
                     <option key={opt} value={opt} className="bg-background">{opt}</option>
                   ))}
                 </select>
-                {errors.projectType && <p className="text-xs text-red-400 mt-1">{errors.projectType}</p>}
+                {errors.projectType && <p className="text-xs text-destructive mt-1">{errors.projectType}</p>}
               </div>
             </div>
 
             {/* Description */}
             <div>
               <label className="block text-sm font-semibold mb-2 text-foreground/80">
-                {t.contact.descLabel} <span className="text-red-400">*</span>
+                {t.contact.descLabel} <span className="text-destructive">*</span>
               </label>
               <textarea
                 value={form.description}
@@ -199,7 +199,7 @@ export default function Contact() {
                 rows={4}
                 className={`${inputCls("description")} resize-none`}
               />
-              {errors.description && <p className="text-xs text-red-400 mt-1">{errors.description}</p>}
+              {errors.description && <p className="text-xs text-destructive mt-1">{errors.description}</p>}
             </div>
 
             {/* Row: Budget + Start Time */}

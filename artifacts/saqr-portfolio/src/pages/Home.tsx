@@ -1,117 +1,95 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
+import { ArrowRight, ArrowLeft, CheckCircle2, GraduationCap } from "lucide-react";
 import { useLanguage } from "@/i18n";
 import { siteConfig } from "@/config/siteConfig";
 import { useSeo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
-import {
-  ArrowRight,
-  ArrowLeft,
-  GraduationCap,
-  Briefcase,
-  CheckCircle2,
-} from "lucide-react";
 
-/* Below-the-fold content is lazy: keeps the first paint tiny. */
+/* Below-the-fold content is lazy: keeps the first paint small (spec §15). */
 const HomeContent = lazy(() => import("@/components/home/HomeContent"));
 
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
-  transition: { duration: 0.5, ease: "easeOut" as const },
-};
-
+/**
+ * Homepage — B2B commercial journey first (spec §9.2):
+ * hero → value & workflow diagram → capabilities → projects → insights →
+ * secondary education → closing CTA. No invented metrics or testimonials.
+ */
 export default function Home() {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
   const Arrow = isAr ? ArrowLeft : ArrowRight;
 
   useSeo({
-    title: isAr ? "صقر — هندسة برمجيات وأتمتة وتدريب تقني" : "SAQR — Software Engineering, Automation & Technical Training",
+    title: isAr
+      ? "صقر SAQR — هندسة برمجيات وأتمتة أعمال"
+      : "SAQR — Software Engineering & Business Automation",
     description: isAr
-      ? "إبراهيم أحمد (صقر): أنظمة خلفية قابلة للتوسع، أنظمة أتمتة كاملة، ودورات تدريبية عملية بالعربية والإنجليزية. تواصل لبدء مشروعك."
-      : "Ibrahim Ahmed (Saqr): scalable backend systems, end-to-end automation, and practical technical training in Arabic and English. Start your project.",
+      ? "هندسة تبدأ بفهم احتياج عملك: تطوير برمجيات وأنظمة خلفية وواجهات API وأتمتة عمليات وتكامل أنظمة للشركات والفرق، بالعربية والإنجليزية."
+      : "Engineering that starts by understanding your business: custom software, backend & APIs, workflow automation and system integration for companies and teams.",
   });
 
-  // Real, verifiable facts only — no invented metrics.
   const trust = isAr
+    ? ["محتوى وخدمات بالعربية والإنجليزية بالكامل", "عملية واضحة من الفهم حتى التسليم الموثق", "دفع آمن بالجنيه المصري (EGP) للدورات والاستشارات"]
+    : ["Fully bilingual — Arabic and English", "A clear process from understanding to documented delivery", "Secure EGP checkout for courses and consultations"];
+
+  const workflow = isAr
     ? [
-        "كل الدورات والخدمات يقدمها إبراهيم أحمد مباشرة",
-        "محتوى عربي وإنجليزي بالكامل",
-        "دفع آمن بالجنيه المصري (EGP)",
+        { title: "نفهم", body: "مشكلتك وسير عملك الحالي" },
+        { title: "نبني", body: "برمجيات وواجهات API حول عمليتك" },
+        { title: "نربط", body: "أنظمتك وأدواتك في تدفق واحد" },
+        { title: "نؤتمت", body: "الخطوات المتكررة بسجلات ومراقبة" },
       ]
     : [
-        "Every course and service is delivered by Ibrahim Ahmed himself",
-        "Fully bilingual — Arabic and English",
-        "Secure checkout in EGP",
+        { title: "Understand", body: "Your problem and current workflow" },
+        { title: "Build", body: "Software and APIs shaped to your process" },
+        { title: "Connect", body: "Your systems and tools in one flow" },
+        { title: "Automate", body: "Repetitive steps with logs and monitoring" },
       ];
 
   return (
     <div className="flex-1">
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative pt-28 md:pt-36 pb-16 md:pb-24 overflow-hidden">
+      <section className="relative pt-28 md:pt-36 pb-16 md:pb-20 overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-90 pointer-events-none" aria-hidden />
-        <div className="absolute inset-0 pointer-events-none" aria-hidden>
-          <div className="absolute top-[-10%] end-[-8%] w-[45%] h-[45%] rounded-full bg-primary/8 blur-[70px]" />
-        </div>
-
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.42, ease: "easeOut" }}
             className="max-w-4xl"
           >
             <div className="u-label mb-5">
-              {isAr ? "إبراهيم أحمد · صقر" : "Ibrahim Ahmed · SAQR"}
+              {isAr ? "هندسة برمجيات وأتمتة أعمال" : "Software engineering & business automation"}
             </div>
 
             <h1 className="u-display text-foreground">
-              {isAr
-                ? "هندسة برمجيات وأتمتة، وتعليم تقني عملي."
-                : "Software engineering, automation, and practical tech education."}
+              {isAr ? "هندسة تبدأ بفهم احتياج عملك." : "Engineering that starts by understanding your business."}
             </h1>
 
             <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
               {isAr
-                ? "أبني أنظمة خلفية وواجهات API وأنظمة أتمتة وذكاء اصطناعي للشركات — وأدرّب المطورين عبر دورات مسجّلة وتدريب مباشر. بالعربية والإنجليزية."
-                : "I build backend systems, APIs, workflow automation and AI systems for businesses — and train developers through recorded courses and live training. In Arabic and English."}
+                ? "نساعد الشركات والفرق على فهم وبناء وربط وأتمتة أنظمتها التقنية: تطبيقات ويب مخصصة، أنظمة خلفية وواجهات API، أتمتة سير عمل، وتكامل أنظمة — بحلول هندسية عملية لا عروض تجريبية."
+                : "SAQR helps companies and teams understand, build, connect and automate their technical systems: custom web applications, backend & APIs, workflow automation and system integration — practical engineering solutions, not demos."}
             </p>
 
-            {/* Two journeys — the site's primary split */}
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button
-                size="lg"
-                asChild
-                className="h-12 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold u-btn"
-              >
-                <Link to="/courses" className="inline-flex items-center gap-2">
-                  {isAr ? "استكشف الدورات والتدريب" : "Explore courses & training"}
+              <Button size="lg" asChild className="h-12 px-6 font-semibold u-btn">
+                <Link to="/contact" className="inline-flex items-center gap-2">
+                  {isAr ? "ناقش مشروعك" : "Discuss your project"}
                   <Arrow className="h-4 w-4" aria-hidden />
                 </Link>
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="h-12 px-6 font-semibold u-btn"
-              >
-                <Link to="/consultations" className="inline-flex items-center gap-2">
-                  {isAr ? "اطلب خدمة برمجية أو أتمتة" : "Request software or automation services"}
-                  <Arrow className="h-4 w-4" aria-hidden />
+              <Button size="lg" variant="outline" asChild className="h-12 px-6 font-semibold u-btn">
+                <Link to="/services" className="inline-flex items-center gap-2">
+                  {isAr ? "استكشف الخدمات" : "Explore services"}
                 </Link>
               </Button>
             </div>
 
-            {/* Trust line — factual, no invented numbers */}
             <ul className="mt-8 flex flex-col sm:flex-row gap-x-8 gap-y-2">
               {trust.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2 text-sm text-muted-foreground"
-                >
+                <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                   <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden />
                   {item}
                 </li>
@@ -121,64 +99,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Two journeys ─────────────────────────────────────────────────── */}
-      <section className="u-rule u-section" aria-label={isAr ? "الرحلتان" : "The two journeys"}>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-6">
-            <motion.a
-              href="/courses"
-              {...fadeUp}
-              className="group block p-7 md:p-9 bg-card border border-border u-btn hover:border-primary/60 transition-colors"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <GraduationCap className="h-5 w-5 text-primary" aria-hidden />
-                <span className="u-label">{isAr ? "للتعلّم" : "For learners"}</span>
+      {/* ── Workflow diagram (illustrative, editorial) ────────────────────── */}
+      <section className="u-rule" aria-label={isAr ? "كيف نعمل" : "How we work"}>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+          <div className="grid gap-px bg-border border border-border sm:grid-cols-2 lg:grid-cols-4">
+            {workflow.map((step, i) => (
+              <div key={step.title} className="bg-background p-6">
+                <span className="font-mono text-sm font-semibold text-primary">{String(i + 1).padStart(2, "0")}</span>
+                <h2 className="mt-2 font-semibold text-lg">{step.title}</h2>
+                <p className="text-sm text-muted-foreground mt-1">{step.body}</p>
               </div>
-              <h2 className="u-h2 mb-3">
-                {isAr ? "دورات مسجّلة وتدريب مباشر" : "Recorded courses & live training"}
-              </h2>
-              <p className="text-muted-foreground leading-relaxed">
-                {isAr
-                  ? "مسارات عملية في البرمجة والتطوير و الأتمتة — بمحتوى عربي وإنجليزي، ووصول مدى الحياة للدورات المسجّلة."
-                  : "Practical paths in programming, backend development and automation — bilingual content, lifetime access to recorded courses."}
-              </p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                {isAr ? "تصفّح الدورات" : "Browse courses"}
-                <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden />
-              </span>
-            </motion.a>
-
-            <motion.a
-              href="/services"
-              {...fadeUp}
-              transition={{ ...fadeUp.transition, delay: 0.08 }}
-              className="group block p-7 md:p-9 bg-card border border-border u-btn hover:border-primary/60 transition-colors"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <Briefcase className="h-5 w-5 text-primary" aria-hidden />
-                <span className="u-label">{isAr ? "للأعمال" : "For businesses"}</span>
-              </div>
-              <h2 className="u-h2 mb-3">
-                {isAr ? "تطوير برمجيات وأتمتة وذكاء اصطناعي" : "Software, automation & AI systems"}
-              </h2>
-              <p className="text-muted-foreground leading-relaxed">
-                {isAr
-                  ? "مواقع وتطبيقات، أنظمة خلفية وAPI، أتمتة سير العمل بـ n8n، وأنظمة ذكاء اصطناعي — تبدأ بجلسة استشارة."
-                  : "Websites and apps, backend and API development, n8n workflow automation, and AI systems — it starts with a consultation."}
-              </p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                {isAr ? "احجز استشارة" : "Book a consultation"}
-                <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden />
-              </span>
-            </motion.a>
+            ))}
           </div>
+          <p className="mt-4 text-sm">
+            <Link to="/process" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4">
+              {isAr ? "كيف نعمل بالتفصيل" : "How we work, in detail"}
+              <Arrow className="h-4 w-4" aria-hidden />
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* ── Live content: courses, services, work, writing ───────────────── */}
+      {/* ── Live content: services, projects, insights, courses ───────────── */}
       <Suspense
         fallback={
-          <div className="h-64 flex items-center justify-center text-muted-foreground text-sm">
+          <div className="h-64 flex items-center justify-center text-muted-foreground text-sm" aria-live="polite">
             {isAr ? "…جاري التحميل" : "…Loading"}
           </div>
         }
@@ -186,23 +131,51 @@ export default function Home() {
         <HomeContent />
       </Suspense>
 
-      {/* ── Final CTA ────────────────────────────────────────────────────── */}
+      {/* ── Education (secondary) ──────────────────────────────────────────── */}
+      <section className="u-rule u-section" aria-label={isAr ? "التعلّم مع SAQR" : "Learning with SAQR"}>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center gap-6 justify-between p-7 md:p-9 bg-card border border-border u-btn">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3 mb-3">
+                <GraduationCap className="h-5 w-5 text-primary" aria-hidden />
+                <span className="u-label">{isAr ? "للتعلّم" : "For learners"}</span>
+              </div>
+              <h2 className="text-2xl font-semibold mb-2">
+                {isAr ? "دورات مسجّلة وتدريب مباشر" : "Recorded courses & live training"}
+              </h2>
+              <p className="text-muted-foreground leading-relaxed">
+                {isAr
+                  ? "مسارات عملية في البرمجة والأنظمة الخلفية والأتمتة — بالعربية والإنجليزية، مع وصول مدى الحياة للدورات المسجّلة."
+                  : "Practical paths in programming, backend development and automation — in Arabic and English, with lifetime access to recorded courses."}
+              </p>
+            </div>
+            <Button asChild size="lg" variant="outline" className="h-12 px-6 font-semibold u-btn shrink-0">
+              <Link to="/courses" className="inline-flex items-center gap-2">
+                {isAr ? "تصفّح الدورات" : "Browse courses"}
+                <Arrow className="h-4 w-4" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Closing CTA ────────────────────────────────────────────────────── */}
       <section className="u-rule u-section">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
           <h2 className="u-h2 mb-4">
-            {isAr ? "لنبدأ بخطوة واحدة واضحة" : "Start with one clear step"}
+            {isAr ? "لنبدأ بفهم احتياجك" : "Start by understanding your need"}
           </h2>
           <p className="text-muted-foreground mb-7">
             {isAr
-              ? "للتعرّف على الدورات ابدأ من الكتالوج، وللخدمات احجز استشارة قصيرة نناقش فيها مشروعك."
-              : "For courses, start with the catalog. For services, book a short consultation and we'll scope your project."}
+              ? "أرسل لنا فكرة مشروعك أو العملية التي تريد أتمتتها — وسنرد بخطة أولية واضحة للخطوة التالية."
+              : "Send us your project idea or the process you want automated — we will reply with a clear first-step plan."}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button size="lg" asChild className="h-12 px-6 font-semibold u-btn bg-primary hover:bg-primary/90 text-primary-foreground">
-              <Link to="/courses">{isAr ? "الدورات" : "Courses"}</Link>
+            <Button size="lg" asChild className="h-12 px-6 font-semibold u-btn">
+              <Link to="/contact">{isAr ? "ناقش مشروعك" : "Discuss your project"}</Link>
             </Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6 font-semibold u-btn">
-              <Link to="/contact">{isAr ? "تواصل معي" : "Contact me"}</Link>
+              <Link to="/consultations">{isAr ? "احجز استشارة" : "Book a consultation"}</Link>
             </Button>
           </div>
           <a
@@ -211,7 +184,7 @@ export default function Home() {
             rel="noopener noreferrer"
             className="inline-block mt-5 text-sm text-muted-foreground hover:text-primary transition-colors"
           >
-            {isAr ? "أو راسلني على واتساب" : "Or message me on WhatsApp"}
+            {isAr ? "أو راسلنا على واتساب" : "Or message us on WhatsApp"}
           </a>
         </div>
       </section>

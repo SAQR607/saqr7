@@ -81,154 +81,182 @@
 }
 
 /* ============================================================================
-   LIGHT THEME (default) — warm paper canvas, navy ink, gold accent.
+   LIGHT THEME (default) — SAQR approved: paper canvas, forest green, sage,
+   restrained copper. Source: docs/brand/SAQR-DESIGN-TOKENS.md
    ========================================================================= */
 :root {
   color-scheme: light;
 
-  --app-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --app-font-display: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+  /* Hex → HSL triplets of the locked brand palette (spec §4.1). */
+  --brand-paper: #F2F1E9;
+  --brand-forest: #173B32;
+  --brand-sage: #79A88B;
+  --brand-copper: #B77D51;
+  --brand-copper-readable: #89502D;
+  --logo-green: #173B32;
+  --logo-copper: #B77D51;
+
+  --app-font-sans: 'Source Sans 3', system-ui, sans-serif;
+  --app-font-display: 'Source Sans 3', system-ui, sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'IBM Plex Mono', Menlo, monospace;
-  --radius: .375rem;
+  --radius: .5rem; /* 8px — approved standard component radius (8–12px) */
 
-  --background: 40 33% 98%;
-  --foreground: 222 42% 12%;
+  --background: 66 12% 94%;          /* #F2F1E9 paper */
+  --foreground: 143 11% 14%;         /* #202923 */
 
-  --border: 40 20% 88%;
-  --input: 40 20% 86%;
-  --ring: 43 84% 38%;
+  --border: 116 10% 85%;             /* #D7DED5 */
+  --input: 116 10% 85%;
+  --ring: 152 34% 16%;               /* forest focus ring */
 
-  --card: 0 0% 100%;
-  --card-foreground: 222 42% 12%;
-  --card-border: 40 20% 88%;
+  --card: 55 25% 98%;                /* #FAF9F4 surface */
+  --card-foreground: 143 11% 14%;
+  --card-border: 116 10% 85%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 42% 12%;
-  --popover-border: 40 20% 88%;
+  --popover: 55 25% 98%;
+  --popover-foreground: 143 11% 14%;
+  --popover-border: 116 10% 85%;
 
-  /* 31% (not 36%) so gold clears WCAG AA both as text on paper (4.63:1)
-     and under white button labels (4.82:1). shortcut: dark theme keeps 48%. */
-  --primary: 43 84% 31%;
-  --primary-foreground: 0 0% 100%;
-  --primary-border: 43 84% 30%;
+  /* Forest green is the brand primary. Paper-on-forest ≈ 12:1 (AAA). */
+  --primary: 152 44% 15%;            /* #173B32 */
+  --primary-foreground: 66 12% 94%;  /* #F2F1E9 */
+  --primary-border: 152 44% 13%;
 
-  --secondary: 222 30% 93%;
-  --secondary-foreground: 222 42% 14%;
-  --secondary-border: 40 20% 84%;
+  --secondary: 116 14% 91%;          /* #E6EBE3 surface-raised */
+  --secondary-foreground: 143 11% 14%;
+  --secondary-border: 116 10% 85%;
 
-  --muted: 40 25% 94%;
-  --muted-foreground: 222 14% 42%;
-  --muted-border: 40 20% 87%;
+  --muted: 66 12% 94%;
+  --muted-foreground: 137 9% 37%;    /* #56645B */
+  --muted-border: 116 10% 86%;
 
-  --accent: 43 70% 92%;
-  --accent-foreground: 43 84% 26%;
-  --accent-border: 43 60% 80%;
+  /* Copper stays restrained: accent surfaces are a paper-tinted copper so
+     copper-coloured text uses readable #89502D (5.9:1), never low-contrast
+     copper on paper. */
+  --accent: 27 46% 93%;              /* copper tinted paper */
+  --accent-foreground: 23 43% 36%;   /* #89502D dark copper */
+  --accent-border: 27 40% 82%;
 
-  --destructive: 0 62.8% 42%;
+  --destructive: 3 53% 46%;          /* #B33F39 */
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 62.8% 35%;
+  --destructive-border: 3 53% 40%;
 
-  --chart-1: 43 84% 44%;
-  --chart-2: 222 30% 55%;
-  --chart-3: 43 60% 50%;
-  --chart-4: 160 50% 35%;
-  --chart-5: 28 88% 45%;
+  --success: 153 44% 30%;            /* #28734F */
+  --warning: 33 58% 37%;             /* #956326 */
 
-  --sidebar: 0 0% 100%;
-  --sidebar-foreground: 222 42% 12%;
-  --sidebar-border: 40 20% 88%;
-  --sidebar-primary: 43 84% 36%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 40 25% 94%;
-  --sidebar-accent-foreground: 222 42% 12%;
-  --sidebar-ring: 43 84% 36%;
+  --chart-1: 152 44% 24%;
+  --chart-2: 137 24% 57%;            /* sage */
+  --chart-3: 24 41% 52%;             /* copper */
+  --chart-4: 153 44% 38%;
+  --chart-5: 33 58% 47%;
 
-  /* Surfaces */
-  --glass-bg: rgba(255, 253, 249, 0.94);
-  --glass-border: rgba(20, 30, 56, 0.1);
-  --glass-shadow: 0 2px 16px rgba(20, 30, 56, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --sidebar: 55 25% 98%;
+  --sidebar-foreground: 143 11% 14%;
+  --sidebar-border: 116 10% 85%;
+  --sidebar-primary: 152 44% 15%;
+  --sidebar-primary-foreground: 66 12% 94%;
+  --sidebar-accent: 66 12% 94%;
+  --sidebar-accent-foreground: 143 11% 14%;
+  --sidebar-ring: 152 44% 24%;
 
-  --nav-bg: rgba(250, 248, 244, 0.78);
-  --nav-bg-scrolled: rgba(250, 248, 244, 0.95);
-  --nav-border: rgba(20, 30, 56, 0.1);
-  --nav-shadow: rgba(20, 30, 56, 0.08);
+  /* Surfaces — paper tones, forest-tinted borders (no navy anywhere). */
+  --glass-bg: rgba(250, 249, 244, 0.94);
+  --glass-border: rgba(23, 59, 50, 0.12);
+  --glass-shadow: 0 2px 16px rgba(23, 59, 50, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+  --nav-bg: rgba(242, 241, 233, 0.82);
+  --nav-bg-scrolled: rgba(242, 241, 233, 0.96);
+  --nav-border: rgba(23, 59, 50, 0.12);
+  --nav-shadow: rgba(23, 59, 50, 0.08);
 }
 
 /* ============================================================================
-   DARK THEME — the original navy + gold identity
+   DARK THEME — approved deep forest identity (spec §4.2)
    ========================================================================= */
 .dark {
   color-scheme: dark;
 
-  --app-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --brand-copper: #D69A70;
+  --brand-sage: #A6C9AF;
+  --logo-green: #A6C9AF;
+  --logo-copper: #D69A70;
 
-  --background: 222 45% 5%;
-  --foreground: 213 31% 95%;
+  --background: 153 21% 8%;            /* #111A16 */
+  --foreground: 66 12% 94%;            /* #F2F1E9 */
 
-  --border: 218 32% 13%;
-  --input: 218 32% 13%;
-  --ring: 43 84% 48%;
+  --border: 143 13% 24%;               /* #34443A */
+  --input: 143 13% 24%;
+  --ring: 135 25% 72%;                 /* #A6C9AF */
 
-  --card: 220 40% 7%;
-  --card-foreground: 213 31% 95%;
-  --card-border: 218 32% 13%;
+  --card: 148 21% 12%;                 /* #18251E surface */
+  --card-foreground: 66 12% 94%;
+  --card-border: 143 13% 24%;
 
-  --popover: 220 40% 7%;
-  --popover-foreground: 213 31% 95%;
-  --popover-border: 218 32% 13%;
+  --popover: 148 21% 12%;
+  --popover-foreground: 66 12% 94%;
+  --popover-border: 143 13% 24%;
 
-  --primary: 43 84% 48%;
-  --primary-foreground: 220 40% 8%;
-  --primary-border: 43 84% 38%;
+  /* Light sage is the dark-theme primary; deep-forest text on it passes AA. */
+  --primary: 135 25% 72%;              /* #A6C9AF */
+  --primary-foreground: 153 21% 8%;    /* #111A16 */
+  --primary-border: 135 25% 62%;
 
-  --secondary: 222 32% 14%;
-  --secondary-foreground: 213 31% 95%;
-  --secondary-border: 222 32% 18%;
+  --secondary: 148 21% 16%;            /* #203128 surface-raised */
+  --secondary-foreground: 66 12% 94%;
+  --secondary-border: 143 13% 28%;
 
-  --muted: 218 32% 11%;
-  --muted-foreground: 215 20% 55%;
-  --muted-border: 218 32% 15%;
+  --muted: 153 21% 8%;
+  --muted-foreground: 131 10% 77%;     /* #BFCBC1 */
+  --muted-border: 143 13% 24%;
 
-  --accent: 43 45% 18%;
-  --accent-foreground: 43 90% 70%;
-  --accent-border: 43 40% 26%;
+  /* Copper on dark: tinted surface + readable light-copper text. */
+  --accent: 25 30% 20%;
+  --accent-foreground: 25 55% 76%;     /* #D69A70 */
+  --accent-border: 25 30% 32%;
 
-  --destructive: 0 62.8% 38%;
-  --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 62.8% 28%;
+  --destructive: 7 62% 69%;            /* #E18A7F */
+  --destructive-foreground: 153 21% 8%;
+  --destructive-border: 7 62% 60%;
 
-  --chart-1: 43 84% 48%;
-  --chart-2: 215 30% 55%;
-  --chart-3: 43 60% 55%;
-  --chart-4: 160 50% 42%;
-  --chart-5: 28 88% 52%;
+  --success: 143 21% 57%;              /* #79A88B */
+  --warning: 35 61% 60%;               /* #D7A35B */
 
-  --sidebar: 220 40% 7%;
-  --sidebar-foreground: 213 31% 95%;
-  --sidebar-border: 218 32% 13%;
-  --sidebar-primary: 43 84% 48%;
-  --sidebar-primary-foreground: 220 40% 8%;
-  --sidebar-accent: 218 32% 11%;
-  --sidebar-accent-foreground: 213 31% 95%;
-  --sidebar-ring: 43 84% 48%;
+  --chart-1: 135 25% 72%;
+  --chart-2: 143 21% 57%;              /* sage */
+  --chart-3: 25 55% 76%;               /* copper */
+  --chart-4: 135 25% 60%;
+  --chart-5: 35 61% 60%;
+
+  --sidebar: 148 21% 12%;
+  --sidebar-foreground: 66 12% 94%;
+  --sidebar-border: 143 13% 24%;
+  --sidebar-primary: 135 25% 72%;
+  --sidebar-primary-foreground: 153 21% 8%;
+  --sidebar-accent: 148 21% 16%;
+  --sidebar-accent-foreground: 66 12% 94%;
+  --sidebar-ring: 135 25% 72%;
 
   /* Surfaces */
-  --glass-bg: rgba(8, 15, 30, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.07);
-  --glass-shadow: 0 2px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --glass-bg: rgba(24, 37, 30, 0.94);
+  --glass-border: rgba(166, 201, 175, 0.16);
+  --glass-shadow: 0 2px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
-  --nav-bg: rgba(5, 11, 22, 0.65);
-  --nav-bg-scrolled: rgba(5, 11, 22, 0.92);
-  --nav-border: rgba(255, 255, 255, 0.07);
-  --nav-shadow: rgba(0, 0, 0, 0.5);
+  --nav-bg: rgba(17, 26, 22, 0.82);
+  --nav-bg-scrolled: rgba(17, 26, 22, 0.96);
+  --nav-border: rgba(166, 201, 175, 0.16);
+  --nav-shadow: rgba(0, 0, 0, 0.4);
 }
 
-/* Arabic uses the IBM Plex Arabic family everywhere (Latin glyphs included). */
+/* Arabic uses Noto Sans Arabic everywhere (approved typography, §5). */
 html[dir="rtl"] {
-  --app-font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
-  --app-font-display: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+  --app-font-sans: 'Noto Sans Arabic', 'Source Sans 3', sans-serif;
+  --app-font-display: 'Noto Sans Arabic', 'Source Sans 3', sans-serif;
   --app-font-mono: 'IBM Plex Mono', Menlo, monospace;
+}
+
+/* Approved content width (§6): 1240px maximum. */
+.container {
+  max-width: 1240px;
 }
 
 @layer base {
@@ -297,17 +325,16 @@ html[dir="rtl"] {
   box-shadow: 0 1px 30px var(--nav-shadow);
 }
 
-/* Gold → Amber gradient text */
+/* Brand wordmark emphasis — solid primary (no decorative gradients, §4.3). */
 .text-gradient {
-  @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, hsl(43 90% 60%), hsl(35 85% 50%));
+  color: hsl(var(--primary));
 }
 
-/* Lightweight gold-tinted grid — SVG data URI avoids layout-triggering JS */
+/* Lightweight forest-tinted grid */
 .bg-grid {
   background-image:
-    linear-gradient(rgba(212, 163, 24, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(212, 163, 24, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(121, 168, 139, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(121, 168, 139, 0.06) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 

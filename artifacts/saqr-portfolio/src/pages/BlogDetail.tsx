@@ -93,8 +93,8 @@ export default function BlogDetail() {
             description: lang === "ar" ? post.excerptAr || post.excerptEn : post.excerptEn || post.excerptAr,
             inLanguage: lang,
             datePublished: post.publishedAt ?? undefined,
-            author: { "@type": "Person", name: "Ibrahim Ahmed", url: "https://www.saqr7.tech" },
-            publisher: { "@type": "Person", name: "Ibrahim Ahmed", url: "https://www.saqr7.tech" },
+            author: { "@type": "Organization", name: "SAQR", url: "https://www.saqr7.tech" },
+            publisher: { "@type": "Organization", name: "SAQR", url: "https://www.saqr7.tech" },
             mainEntityOfPage: `https://www.saqr7.tech/${lang}/blog/${post.slug}`,
           }),
         }}
