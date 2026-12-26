@@ -253,7 +253,7 @@ export default function Contact() {
                 href={siteConfig.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-[#25D366] transition-colors"
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 {t.contact.whatsappBtn}
@@ -262,7 +262,7 @@ export default function Contact() {
                 href={siteConfig.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-[#0A66C2] transition-colors"
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
               >
                 <Linkedin className="w-3.5 h-3.5" />
                 {t.contact.linkedinBtn}

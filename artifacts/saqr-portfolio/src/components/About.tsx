@@ -7,9 +7,9 @@ export default function About() {
 
   const cards = [
     { icon: Layers, title: t.about.cards.builder.title, desc: t.about.cards.builder.desc, color: "text-primary" },
-    { icon: Cpu, title: t.about.cards.automation.title, desc: t.about.cards.automation.desc, color: "text-secondary" },
+    { icon: Cpu, title: t.about.cards.automation.title, desc: t.about.cards.automation.desc, color: "text-primary" },
     { icon: Target, title: t.about.cards.results.title, desc: t.about.cards.results.desc, color: "text-primary" },
-    { icon: Handshake, title: t.about.cards.partner.title, desc: t.about.cards.partner.desc, color: "text-secondary" },
+    { icon: Handshake, title: t.about.cards.partner.title, desc: t.about.cards.partner.desc, color: "text-primary" },
   ];
 
   return (

@@ -39,7 +39,7 @@ export default function SupportInbox() {
 
   const loadList = () =>
     api<{ tickets: Ticket[] }>("/api/support/tickets")
-      .then((d) => setTickets(d.tickets))
+      .then((d) => setTickets(d.tickets ?? []))
       .catch((err) => {
         if (err instanceof ApiError && err.status === 401) setError(t.auth.errorGeneric);
         else setError(t.auth.errorGeneric);
@@ -54,7 +54,7 @@ export default function SupportInbox() {
     setActiveId(id);
     setMessages(null);
     api<{ messages: Message[] }>(`/api/support/tickets/${id}`)
-      .then((d) => setMessages(d.messages))
+      .then((d) => setMessages(d.messages ?? []))
       .catch(() => setError(t.auth.errorGeneric));
   };
 

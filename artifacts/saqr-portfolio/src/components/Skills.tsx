@@ -1,26 +1,31 @@
 import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n";
 
+// Readability fix (2026-12-26): the previous cycle used `text-secondary/*` and
+// `text-accent/*` as text colors — but --secondary and --accent are SURFACE
+// tokens (pale in light theme, near-black green in dark), so those chips and
+// headings rendered almost invisible in both themes. Only foreground/primary
+// text variants are used now; both pass AA on the card surfaces.
 const categoryColors = [
   "text-foreground/80 border-foreground/10 bg-foreground/3",
-  "text-primary/80 border-primary/20 bg-primary/5",
-  "text-secondary/80 border-secondary/20 bg-secondary/5",
-  "text-accent/80 border-accent/20 bg-accent/5",
-  "text-secondary/80 border-secondary/20 bg-secondary/5",
-  "text-primary/80 border-primary/20 bg-primary/5",
+  "text-primary border-primary/25 bg-primary/5",
   "text-foreground/80 border-foreground/10 bg-foreground/3",
-  "text-accent/80 border-accent/20 bg-accent/5",
+  "text-primary border-primary/25 bg-primary/5",
+  "text-foreground/80 border-foreground/10 bg-foreground/3",
+  "text-primary border-primary/25 bg-primary/5",
+  "text-foreground/80 border-foreground/10 bg-foreground/3",
+  "text-primary border-primary/25 bg-primary/5",
 ];
 
 const headingColors = [
-  "text-foreground/60",
-  "text-primary/80",
-  "text-secondary/80",
-  "text-accent/80",
-  "text-secondary/80",
-  "text-primary/80",
-  "text-foreground/60",
-  "text-accent/80",
+  "text-foreground/70",
+  "text-primary",
+  "text-foreground/70",
+  "text-primary",
+  "text-foreground/70",
+  "text-primary",
+  "text-foreground/70",
+  "text-primary",
 ];
 
 export default function Skills() {
@@ -52,7 +57,7 @@ export default function Skills() {
               transition={{ delay: i * 0.05 }}
               className="glass-card rounded-xl p-4 border border-foreground/6"
             >
-              <h3 className={`text-[11px] font-bold uppercase tracking-widest mb-3 ${headingColors[i] ?? "text-foreground/60"}`}>
+              <h3 className={`text-[11px] font-bold uppercase tracking-widest mb-3 ${headingColors[i] ?? "text-foreground/70"}`}>
                 {cat.name}
               </h3>
               <div className="flex flex-wrap gap-1.5">

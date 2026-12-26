@@ -28,7 +28,7 @@ export default function AdminStudents() {
 
   useEffect(() => {
     adminApi<{ students: Student[] }>("/api/admin/students")
-      .then((d) => setStudents(d.students))
+      .then((d) => setStudents(d.students ?? []))
       .catch(() => setError(true));
   }, []);
 

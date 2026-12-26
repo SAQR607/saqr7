@@ -121,20 +121,20 @@ export default function Dashboard() {
 
   const loadBookings = () => {
     api<{ bookings: Booking[] }>("/api/consultations/mine")
-      .then((d) => setBookings(d.bookings))
+      .then((d) => setBookings(d.bookings ?? []))
       .catch(() => undefined); // secondary list — never blocks the dashboard
   };
 
   /** Secondary M8 lists: each one failing must not blank the dashboard. */
   const loadSecondary = () => {
     api<{ courses: MyCourse[] }>("/api/dashboard/courses")
-      .then((d) => setMyCourses(d.courses))
+      .then((d) => setMyCourses(d.courses ?? []))
       .catch(() => undefined);
     api<{ invoices: Invoice[] }>("/api/dashboard/invoices")
-      .then((d) => setInvoices(d.invoices))
+      .then((d) => setInvoices(d.invoices ?? []))
       .catch(() => undefined);
     api<{ files: DashboardFile[] }>("/api/dashboard/files")
-      .then((d) => setFiles(d.files))
+      .then((d) => setFiles(d.files ?? []))
       .catch(() => undefined);
     api<{ user: { email: string; fullName: string } }>("/api/auth/me")
       .then((d) => setAccount(d.user))
@@ -143,14 +143,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     api<{ orders: Order[] }>("/api/checkout")
-      .then((d) => setOrders(d.orders))
+      .then((d) => setOrders(d.orders ?? []))
       .catch((err) => {
         if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
           navigate("/login?next=/dashboard");
         } else setError(t.auth.errorGeneric);
       });
     api<{ registrations: LiveRegistration[] }>("/api/live/mine")
-      .then((d) => setRegistrations(d.registrations))
+      .then((d) => setRegistrations(d.registrations ?? []))
       .catch(() => undefined); // secondary list — never blocks the dashboard
     loadBookings();
     loadSecondary();
@@ -363,7 +363,7 @@ export default function Dashboard() {
                         {(b.balanceMinor / 100).toLocaleString(locale)} {t.consultations.egp}
                       </span>
                     )}
-                    {b.refundableOrderIds.length > 0 && (
+                    {(b.refundableOrderIds?.length ?? 0) > 0 && (
                       <Link href={`/checkout/${b.refundableOrderIds[0]}`}>
                         <Button size="sm" variant="outline">
                           {t.consultations.refund}

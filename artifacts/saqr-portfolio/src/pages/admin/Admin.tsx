@@ -60,10 +60,10 @@ export default function Admin() {
       .then(setFinance)
       .catch(() => setLoadError(true));
     adminApi<{ tickets: Ticket[] }>("/api/admin/support?status=open")
-      .then((d) => setTickets(d.tickets))
+      .then((d) => setTickets(d.tickets ?? []))
       .catch(() => setTickets([]));
     adminApi<{ bookings: Booking[] }>("/api/admin/consultations/bookings")
-      .then((d) => setBookings(d.bookings))
+      .then((d) => setBookings(d.bookings ?? []))
       .catch(() => setBookings([]));
   };
   useEffect(load, []);
