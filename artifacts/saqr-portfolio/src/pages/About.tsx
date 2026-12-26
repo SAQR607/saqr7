@@ -41,7 +41,7 @@ export default function About() {
                 {isAr ? "إبراهيم أحمد" : "Ibrahim Ahmed"}
               </h1>
               <p className="mt-2 font-semibold text-primary">
-                {isAr ? "مؤسس SAQR (صقر)" : "Founder of SAQR"}
+                {isAr ? "مهندس برمجيات ومدرّس — الشخص الذي يقف خلف صقر" : "Software engineer & educator — the person behind SAQR"}
               </p>
               <p className="mt-5 text-muted-foreground leading-relaxed max-w-2xl">
                 {t.hero.valueProposition}

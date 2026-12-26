@@ -4,7 +4,7 @@ import { siteConfig } from "@/config/siteConfig";
 import { Linkedin, Mail, Github } from "lucide-react";
 import Logo from "@/components/Logo";
 
-/** Global footer — SAQR brand identity only (founder appears on About, §1.2). */
+/** Global footer — SAQR is Ibrahim Ahmed's personal brand; education leads. */
 export default function Footer() {
   const { lang } = useLanguage();
   const year = new Date().getFullYear();
@@ -12,21 +12,21 @@ export default function Footer() {
 
   const columns = [
     {
-      title: isAr ? "الخدمات" : "Services",
-      links: [
-        { to: "/services", label: isAr ? "كل الخدمات" : "All services" },
-        { to: "/process", label: isAr ? "كيف نعمل" : "How we work" },
-        { to: "/projects", label: isAr ? "المشاريع" : "Projects" },
-        { to: "/contact", label: isAr ? "ناقش مشروعك" : "Discuss your project" },
-      ],
-    },
-    {
       title: isAr ? "التعلّم" : "Learning",
       links: [
         { to: "/courses", label: isAr ? "الدورات المسجّلة" : "Recorded courses" },
         { to: "/live-training", label: isAr ? "التدريب المباشر" : "Live training" },
-        { to: "/consultations", label: isAr ? "الاستشارات" : "Consultations" },
-        { to: "/blog", label: isAr ? "الرؤى التقنية" : "Technical insights" },
+        { to: "/consultations", label: isAr ? "الاستشارات والحجز" : "Consultations & booking" },
+        { to: "/blog", label: isAr ? "المقالات التقنية" : "Technical articles" },
+      ],
+    },
+    {
+      title: isAr ? "الخدمات" : "Services",
+      links: [
+        { to: "/services", label: isAr ? "كل الخدمات" : "All services" },
+        { to: "/process", label: isAr ? "كيف أعمل" : "How I work" },
+        { to: "/projects", label: isAr ? "المشاريع" : "Projects" },
+        { to: "/contact", label: isAr ? "ناقش مشروعك" : "Discuss your project" },
       ],
     },
     {
@@ -47,8 +47,8 @@ export default function Footer() {
             <Logo lang={lang} className="mb-4" />
             <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
               {isAr
-                ? "هندسة تبدأ بفهم احتياج عملك — برمجيات وأتمتة وتكامل أنظمة للشركات والفرق، بالعربية والإنجليزية."
-                : "Engineering that starts by understanding your business — software, automation and system integration for companies and teams, in Arabic & English."}
+                ? "أنا إبراهيم أحمد — صقر علامتي الشخصية. أدرّس البرمجة والأتمتة بالعربية والإنجليزية، وأبني أنظمة لعملائي بنفسي."
+                : "I'm Ibrahim Ahmed — SAQR is my personal brand. I teach programming and automation in Arabic and English, and build systems for clients myself."}
             </p>
             <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
               <a href={`mailto:${siteConfig.email}`} className="hover:text-primary transition-colors inline-flex items-center gap-1.5">
@@ -84,12 +84,12 @@ export default function Footer() {
 
         <div className="u-rule mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
           <div>
-            &copy; {year} SAQR.{" "}
+            &copy; {year} {isAr ? "إبراهيم أحمد (صقر)" : "Ibrahim Ahmed (SAQR)"}.{" "}
             {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}
           </div>
           <div className="flex gap-4">
             <Link to="/about" className="hover:text-primary transition-colors">
-              {isAr ? "من نحن" : "About"}
+              {isAr ? "من أنا" : "About me"}
             </Link>
             <Link to="/contact" className="hover:text-primary transition-colors">
               {isAr ? "تواصل" : "Contact"}

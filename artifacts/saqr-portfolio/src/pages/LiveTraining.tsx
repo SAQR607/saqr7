@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, Users, CalendarClock } from "lucide-react";
+import EmptyState from "@/components/EmptyState";
 
 type Seats = {
   capacity: number | null;
@@ -38,7 +39,7 @@ export default function LiveTraining() {
         if (!res.ok) throw new Error("bad_status");
         return res.json() as Promise<{ programs: ProgramListItem[] }>;
       })
-      .then((data) => setItems(data.programs))
+      .then((data) => setItems(data.programs ?? []))
       .catch(() => setError(true));
   };
 
@@ -76,7 +77,22 @@ export default function LiveTraining() {
           <span className="sr-only">{c.loading}</span>
         </div>
       )}
-      {items?.length === 0 && <p className="text-center text-muted-foreground py-16">{c.empty}</p>}
+      {items?.length === 0 && (
+        <EmptyState
+          icon={CalendarClock}
+          title={c.heading}
+          body={lang === "ar"
+            ? "لا توجد برامج مباشرة منشورة حاليًا. تصفّح الدورات المسجّلة، أو احجز استشارة فردية وسأخبرك بمواعيد الدفعات القادمة."
+            : "No live programs are published right now. Browse the recorded courses, or book a 1-on-1 consultation and I'll tell you about upcoming cohorts."}
+        >
+          <Button asChild>
+            <Link href="/courses">{lang === "ar" ? "تصفّح الدورات المسجّلة" : "Browse recorded courses"}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/consultations">{lang === "ar" ? "احجز استشارة" : "Book a consultation"}</Link>
+          </Button>
+        </EmptyState>
+      )}
       {items && items.length > 0 && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((program) => (

@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, Clock, CalendarClock, ShieldCheck } from "lucide-react";
+import EmptyState from "@/components/EmptyState";
 
 type ConsultationListItem = {
   slug: string;
@@ -36,7 +37,7 @@ export default function Consultations() {
         if (!res.ok) throw new Error("bad_status");
         return res.json() as Promise<{ types: ConsultationListItem[] }>;
       })
-      .then((data) => setItems(data.types))
+      .then((data) => setItems(data.types ?? []))
       .catch(() => setError(true));
   };
 
@@ -71,7 +72,22 @@ export default function Consultations() {
           <span className="sr-only">{t.live.loading}</span>
         </div>
       )}
-      {items?.length === 0 && <p className="text-center text-muted-foreground py-16">{c.empty}</p>}
+      {items?.length === 0 && (
+        <EmptyState
+          icon={CalendarClock}
+          title={c.heading}
+          body={lang === "ar"
+            ? "أضيف مواعيد الاستشارات هنا دوريًا. إن كان لديك سؤال الآن، راسلني مباشرة وسأقترح موعدًا يناسبك."
+            : "I add consultation times here regularly. If you have a question now, message me directly and I'll suggest a time that works for you."}
+        >
+          <Button asChild>
+            <Link href="/contact">{lang === "ar" ? "راسلني" : "Message me"}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/courses">{lang === "ar" ? "تصفّح الدورات" : "Browse courses"}</Link>
+          </Button>
+        </EmptyState>
+      )}
       {items && items.length > 0 && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (

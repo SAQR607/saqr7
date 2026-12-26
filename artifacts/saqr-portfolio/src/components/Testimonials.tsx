@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n";
 import { Quote, MessageSquareQuote } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import EmptyState from "@/components/EmptyState";
 import { api } from "@/lib/api";
 
 /**
@@ -24,12 +27,12 @@ export default function Testimonials() {
 
   useEffect(() => {
     api<{ testimonials: Testimonial[] }>("/api/testimonials")
-      .then((d) => setItems(d.testimonials))
+      .then((d) => setItems(d.testimonials ?? []))
       .catch(() => setItems([])); // section degrades to its empty state
   }, []);
 
   return (
-    <section id="testimonials" className="py-24 bg-black/20">
+    <section id="testimonials" className="py-24 bg-secondary/40 u-rule">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -42,9 +45,18 @@ export default function Testimonials() {
         </motion.div>
 
         {items !== null && items.length === 0 && (
-          <p className="text-center text-muted-foreground text-sm max-w-md mx-auto">
-            {t.testimonials.empty}
-          </p>
+          <EmptyState
+            icon={MessageSquareQuote}
+            title={t.testimonials.heading}
+            body={t.testimonials.empty}
+          >
+            <Button asChild className="font-semibold u-btn">
+              <Link to="/courses">{lang === "ar" ? "تصفّح الدورات" : "Browse courses"}</Link>
+            </Button>
+            <Button asChild variant="outline" className="font-semibold u-btn">
+              <Link to="/consultations">{lang === "ar" ? "احجز استشارة" : "Book a consultation"}</Link>
+            </Button>
+          </EmptyState>
         )}
 
         {items !== null && items.length > 0 && (
@@ -66,7 +78,7 @@ export default function Testimonials() {
                   <p className="text-sm leading-relaxed text-foreground/80 flex-1">“{quote}”</p>
 
                   <div className="flex items-center gap-3 pt-3 border-t border-foreground/5">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-base font-bold text-white shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-base font-bold text-primary-foreground shrink-0">
                       {item.name.charAt(0).toUpperCase()}
                     </div>
                     <div>

@@ -1,20 +1,20 @@
-# SAQR — Software Engineering & Business Automation
+# Ibrahim Ahmed (SAQR) — Courses, Training & Software Services
 
-> SAQR (صقر) is an independent technology brand that helps businesses understand, build, connect and automate their technical systems. Its services are custom software and web applications, backend engineering and APIs, business process and workflow automation, system integration, AI-powered business solutions, technical consulting, and software architecture and code reviews. SAQR also provides recorded courses, live training and consultations in Arabic and English. Prices are in EGP. Slogan: "Engineering that starts by understanding your business." (Arabic: «هندسة تبدأ بفهم احتياج عملك.»)
+> SAQR is the personal brand of Ibrahim Ahmed (إبراهيم أحمد), a software engineer and technical educator. He teaches programming, backend development and automation through recorded courses (lifetime access), live training cohorts and 1-on-1 consultations, in Arabic and English. He also builds custom software, backend systems and APIs, workflow automation and system integrations for clients, personally. Prices are in EGP. Slogan: "Engineering that starts by understanding your business." (Arabic: «هندسة تبدأ بفهم احتياج عملك.»)
 
 All pages are available in English (`/en/...`) and Arabic (`/ar/...`). The unprefixed URL auto-detects the visitor's language.
 
 ## Main pages
 
-- [Home](https://www.saqr7.tech/en/): B2B services overview — engineering that starts by understanding your business.
-- [Services](https://www.saqr7.tech/en/services/): Custom software, backend & APIs, workflow automation, AI solutions, system integration, consulting & code review. Each service has its own page describing the problem, solution and deliverables.
-- [How We Work](https://www.saqr7.tech/en/process/): The five-step engagement process: understand, plan, build, connect & automate, deliver & support.
-- [Projects](https://www.saqr7.tech/en/projects/): Case studies and portfolio.
-- [Insights](https://www.saqr7.tech/en/blog/): Technical articles and guides.
-- [Recorded courses](https://www.saqr7.tech/en/courses/): Self-paced courses with lifetime access, priced in EGP.
-- [Live training](https://www.saqr7.tech/en/live-training/): Scheduled live programs.
-- [Consultations & booking](https://www.saqr7.tech/en/consultations/): One-on-one sessions with schedule, prices and cancellation rules.
-- [About](https://www.saqr7.tech/en/about/): Founder biography (Ibrahim Ahmed). Public brand identity lives on this site as SAQR; the founder is introduced on the About page.
+- [Home](https://www.saqr7.tech/en/): Learn to build software; automate what slows you down. Courses first, then services.
+- [Recorded courses](https://www.saqr7.tech/en/courses/): Self-paced courses taught by Ibrahim Ahmed, with lifetime access, priced in EGP.
+- [Live training](https://www.saqr7.tech/en/live-training/): Small live cohorts taught by him on a published schedule, with limited seats.
+- [Consultations & booking](https://www.saqr7.tech/en/consultations/): 1-on-1 sessions with a clear schedule, transparent prices and fair cancellation rules.
+- [Services](https://www.saqr7.tech/en/services/): Custom software, backend & APIs, workflow automation, AI solutions, system integration, consulting & code review — each with its own page describing the problem, solution and deliverables.
+- [How I Work](https://www.saqr7.tech/en/process/): Ibrahim Ahmed's five-step working process: understand, plan, build, connect & automate, deliver & support.
+- [Projects](https://www.saqr7.tech/en/projects/): Selected projects he designed and built.
+- [Articles](https://www.saqr7.tech/en/blog/): Practical articles and guides he writes on software, automation and learning to build.
+- [About](https://www.saqr7.tech/en/about/): Biography of Ibrahim Ahmed, the person behind SAQR, with GitHub and LinkedIn profiles.
 - [Contact](https://www.saqr7.tech/en/contact/): Project inquiry form and direct contact options.
 
 ## Legal

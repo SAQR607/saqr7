@@ -2,15 +2,15 @@
 
 **Brand:** SAQR (English) / صقر (Arabic)
 **Tagline:** "Engineering that starts by understanding your business." / «هندسة تبدأ بفهم احتياج عملك.»
-**Positioning:** SAQR helps businesses understand, build, connect and automate their technical systems through practical engineering solutions.
+**Positioning (corrected 2026-12-26):** SAQR is the **personal professional brand of Ibrahim Ahmed** — not a company, agency or institution. He teaches programming and automation (recorded courses, live training, 1-on-1 consultations) and personally builds software for clients. Slogan: "Engineering that starts by understanding your business."
 **Personality:** Human, approachable, collaborative, reliable — professional, clear (إنساني، قريب، تعاوني، موثوق، احترافي، واضح).
-**Business:** Software engineering and business automation for companies, business owners, startups and teams. Education (recorded courses, live training, consultations) is a secondary offering.
+**Business:** Education first — courses, live training and consultations are prominent in navigation and on the homepage. Programming/automation services remain fully accessible but never overshadow the educational identity. Never imply staff, teams or an institution; services are delivered by Ibrahim Ahmed personally.
 
-## Founder presentation rules
+## Founder presentation rules (corrected 2026-12-26)
 
-- The founder's full name — **Ibrahim Ahmed / إبراهيم أحمد** — appears visibly **only on the About page**, where he is introduced as the founder of SAQR, with a link to https://github.com/SAQR607 and his photograph.
-- The founder's full name must not appear in the homepage, global navigation, global footer, service/course pages, logo, global metadata, or general promotional copy. The public brand is **SAQR**.
-- Never invent qualifications, certifications, clients, employees, years of experience, or results.
+- SAQR is Ibrahim Ahmed's personal brand, so his identity is visible and credible throughout: homepage hero ("I'm Ibrahim Ahmed…"), footer identity/copyright, About page (full bio, photograph, https://github.com/SAQR607), blog/course authorship, global metadata and Person structured data.
+- Voice is first person singular ("I teach…", "أدرّس…") — never "we/the team". The logo itself never carries his name.
+- Never invent qualifications, certifications, clients, employees, years of experience, student counts, or results. Empty catalogs/testimonials stay honest empty states.
 
 ## The Continuous Link symbol (concept C — the only approved mark)
 

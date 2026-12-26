@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { Loader2, Newspaper, RefreshCw } from "lucide-react";
+import { Loader2, Newspaper, RefreshCw, ArrowLeft, ArrowRight } from "lucide-react";
+import EmptyState from "@/components/EmptyState";
 import { useLanguage } from "@/i18n";
 import SimplePage from "@/components/SimplePage";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,7 +31,7 @@ export default function Blog() {
     setError(false);
     setPosts(null);
     api<{ posts: Post[] }>("/api/blog")
-      .then((d) => setPosts(d.posts))
+      .then((d) => setPosts(d.posts ?? []))
       .catch(() => setError(true));
   };
 
@@ -61,11 +62,20 @@ export default function Blog() {
         )}
 
         {posts?.length === 0 && (
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-3 text-muted-foreground text-sm">
-              <Newspaper className="size-4" /> {b.empty}
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={Newspaper}
+            title={b.heading}
+            body={lang === "ar"
+              ? "أكتب هنا شروحات عملية في البرمجة والأتمتة. أثناء تجهيز المقالات القادمة، يمكنك البدء بالدورات أو قراءة المشاريع التي بنيتها."
+              : "I write practical guides here on programming and automation. While the next articles are in the works, start with the courses or read about projects I've built."}
+          >
+            <Button asChild>
+              <Link href="/courses">{lang === "ar" ? "تصفّح الدورات" : "Browse courses"}</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/projects">{lang === "ar" ? "شاهد المشاريع" : "See projects"}</Link>
+            </Button>
+          </EmptyState>
         )}
 
         {posts && posts.length > 0 && (
@@ -92,7 +102,7 @@ export default function Blog() {
                         </div>
                         <h2 className="font-semibold">{title}</h2>
                         {excerpt && <p className="text-sm text-muted-foreground line-clamp-2">{excerpt}</p>}
-                        <span className="text-sm text-primary">{b.readMore} →</span>
+                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">{b.readMore}{lang === "ar" ? <ArrowLeft className="size-4" aria-hidden /> : <ArrowRight className="size-4" aria-hidden />}</span>
                       </CardContent>
                     </Card>
                   </Link>

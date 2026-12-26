@@ -19,14 +19,14 @@ export default function Process() {
 
   const steps = isAr
     ? [
-        { title: "نفهم", body: "نبدأ بعملك لا بالتقنية: جلسة لاستيعاب المشكلة وسير العمل الحالي والهدف. تخرج منها بملخص مكتوب لما سنبنيه ولماذا." },
+        { title: "نفهم", body: "أبدأ بعملك لا بالتقنية: جلسة لاستيعاب المشكلة وسير العمل الحالي والهدف. تخرج منها بملخص مكتوب لما سأبنيه ولماذا." },
         { title: "نخطط", body: "نطاق واضح ومقسّم لمراحل قابلة للمراجعة، مع تقدير واقعي للوقت والتكلفة. لا مفاجآت: تعرف ماذا سيحدث ومتى." },
         { title: "نبني", body: "تطوير تدريجي بنقاط مراجعة دورية واختبارات. ترى تقدمًا حقيقيًا كل مرحلة، وتستطيع تعديل الاتجاه مبكرًا." },
         { title: "نربط ونؤتمت", body: "دمج نظامك الجديد مع أدواتك الحالية وأتمتة الخطوات المتكررة، مع سجلات تظهر ما نُفّذ ولماذا." },
         { title: "نسلّم وندعم", body: "نشر موثق وتدريب لفريقك وأدلة تشغيل. تبقى الأنظمة قابلة للصيانة والتوسعة بعد التسليم." },
       ]
     : [
-        { title: "Understand", body: "We start with your business, not the technology: a session to understand the problem, the current workflow and the goal. You leave with a written summary of what will be built and why." },
+        { title: "Understand", body: "I start with your business, not the technology: a session to understand the problem, the current workflow and the goal. You leave with a written summary of what will be built and why." },
         { title: "Plan", body: "A clear scope split into reviewable stages, with a realistic estimate of time and cost. No surprises: you know what happens and when." },
         { title: "Build", body: "Incremental development with regular review points and tests. You see real progress at every stage and can redirect early." },
         { title: "Connect & automate", body: "Integrating the new system with your existing tools and automating repetitive steps, with logs showing what ran and why." },
@@ -43,7 +43,7 @@ export default function Process() {
         <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
           {isAr
             ? "كل مشروع يمر بالخطوات نفسها الواضحة — لتفهم أين تصل، وماذا تتوقع، وكيف تتخذ القرار."
-            : "Every engagement follows the same clear steps — so you know where things stand, what to expect, and how decisions get made."}
+            : "Every project I take on follows the same clear steps — so you know where things stand, what to expect, and how decisions get made."}
         </p>
 
         <ol className="mt-12 space-y-0">

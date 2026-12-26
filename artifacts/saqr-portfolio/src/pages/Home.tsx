@@ -22,16 +22,16 @@ export default function Home() {
 
   useSeo({
     title: isAr
-      ? "صقر SAQR — هندسة برمجيات وأتمتة أعمال"
-      : "SAQR — Software Engineering & Business Automation",
+      ? "إبراهيم أحمد (صقر) — دورات وتدريب وخدمات برمجيات"
+      : "Ibrahim Ahmed (SAQR) — Courses, Training & Software Services",
     description: isAr
-      ? "هندسة تبدأ بفهم احتياج عملك: تطوير برمجيات وأنظمة خلفية وواجهات API وأتمتة عمليات وتكامل أنظمة للشركات والفرق، بالعربية والإنجليزية."
-      : "Engineering that starts by understanding your business: custom software, backend & APIs, workflow automation and system integration for companies and teams.",
+      ? "أنا إبراهيم أحمد (صقر): أدرّس البرمجة والأتمتة عبر دورات مسجّلة وتدريب مباشر واستشارات فردية بالعربية والإنجليزية، وأبني أنظمة خلفية وواجهات API وأتمتة سير عمل للعملاء."
+      : "I'm Ibrahim Ahmed (SAQR): I teach programming and automation through recorded courses, live training and 1-on-1 consultations in Arabic and English — and build backend systems, APIs and workflow automation for clients.",
   });
 
   const trust = isAr
-    ? ["محتوى وخدمات بالعربية والإنجليزية بالكامل", "عملية واضحة من الفهم حتى التسليم الموثق", "دفع آمن بالجنيه المصري (EGP) للدورات والاستشارات"]
-    : ["Fully bilingual — Arabic and English", "A clear process from understanding to documented delivery", "Secure EGP checkout for courses and consultations"];
+    ? ["كل دورة أقدّمها بنفسي — بلا فرق ولا وسيط", "بالعربية والإنجليزية، ووصول مدى الحياة للدورات المسجّلة", "دفع آمن بالجنيه المصري للدورات والاستشارات"]
+    : ["Every course is taught by me — no teams, no hand-offs", "Arabic & English, with lifetime access to recorded courses", "Secure EGP checkout for courses and consultations"];
 
   const workflow = isAr
     ? [
@@ -60,29 +60,29 @@ export default function Home() {
             className="max-w-4xl"
           >
             <div className="u-label mb-5">
-              {isAr ? "هندسة برمجيات وأتمتة أعمال" : "Software engineering & business automation"}
+              {isAr ? "إبراهيم أحمد · صقر" : "Ibrahim Ahmed · SAQR"}
             </div>
 
             <h1 className="u-display text-foreground">
-              {isAr ? "هندسة تبدأ بفهم احتياج عملك." : "Engineering that starts by understanding your business."}
+              {isAr ? "تعلّم أن تبني البرمجيات، وأتمِت ما يعطّل عملك." : "Learn to build software. Automate what slows you down."}
             </h1>
 
             <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
               {isAr
-                ? "نساعد الشركات والفرق على فهم وبناء وربط وأتمتة أنظمتها التقنية: تطبيقات ويب مخصصة، أنظمة خلفية وواجهات API، أتمتة سير عمل، وتكامل أنظمة — بحلول هندسية عملية لا عروض تجريبية."
-                : "SAQR helps companies and teams understand, build, connect and automate their technical systems: custom web applications, backend & APIs, workflow automation and system integration — practical engineering solutions, not demos."}
+                ? "أنا إبراهيم أحمد، مهندس برمجيات. أدرّس البرمجة والأتمتة عبر دورات مسجّلة وتدريب مباشر واستشارات فردية — وأبني بنفسي الأنظمة الخلفية وواجهات API وأتمتة سير العمل للعملاء. كل ذلك بالعربية والإنجليزية، وبشكل شخصي من قبلي."
+                : "I'm Ibrahim Ahmed, a software engineer. I teach programming and automation through recorded courses, live training and 1-on-1 consultations — and I build backend systems, APIs and workflow automations for clients myself. All of it in Arabic and English, delivered by me personally."}
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild className="h-12 px-6 font-semibold u-btn">
-                <Link to="/contact" className="inline-flex items-center gap-2">
-                  {isAr ? "ناقش مشروعك" : "Discuss your project"}
+                <Link to="/courses" className="inline-flex items-center gap-2">
+                  {isAr ? "تصفّح الدورات" : "Browse courses"}
                   <Arrow className="h-4 w-4" aria-hidden />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="h-12 px-6 font-semibold u-btn">
-                <Link to="/services" className="inline-flex items-center gap-2">
-                  {isAr ? "استكشف الخدمات" : "Explore services"}
+                <Link to="/contact" className="inline-flex items-center gap-2">
+                  {isAr ? "ناقش مشروعك معي" : "Discuss your project with me"}
                 </Link>
               </Button>
             </div>
@@ -113,7 +113,7 @@ export default function Home() {
           </div>
           <p className="mt-4 text-sm">
             <Link to="/process" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4">
-              {isAr ? "كيف نعمل بالتفصيل" : "How we work, in detail"}
+              {isAr ? "كيف أعمل بالتفصيل" : "How I work, in detail"}
               <Arrow className="h-4 w-4" aria-hidden />
             </Link>
           </p>
@@ -163,19 +163,19 @@ export default function Home() {
       <section className="u-rule u-section">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
           <h2 className="u-h2 mb-4">
-            {isAr ? "لنبدأ بفهم احتياجك" : "Start by understanding your need"}
+            {isAr ? "ابدأ بالتعلّم — أو ابدأ مشروعك" : "Start learning — or start your project"}
           </h2>
           <p className="text-muted-foreground mb-7">
             {isAr
-              ? "أرسل لنا فكرة مشروعك أو العملية التي تريد أتمتتها — وسنرد بخطة أولية واضحة للخطوة التالية."
-              : "Send us your project idea or the process you want automated — we will reply with a clear first-step plan."}
+              ? "جديد في البرمجة؟ ابدأ من الدورات. لديك مشروع في ذهنك؟ راسلني وسنخطط له معًا خطوة بخطوة."
+              : "New to programming? Start with the courses. Have a project in mind? Message me and we'll plan it together, step by step."}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button size="lg" asChild className="h-12 px-6 font-semibold u-btn">
-              <Link to="/contact">{isAr ? "ناقش مشروعك" : "Discuss your project"}</Link>
+              <Link to="/courses">{isAr ? "تصفّح الدورات" : "Browse courses"}</Link>
             </Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6 font-semibold u-btn">
-              <Link to="/consultations">{isAr ? "احجز استشارة" : "Book a consultation"}</Link>
+              <Link to="/contact">{isAr ? "ناقش مشروعك معي" : "Discuss your project with me"}</Link>
             </Button>
           </div>
           <a
@@ -184,7 +184,7 @@ export default function Home() {
             rel="noopener noreferrer"
             className="inline-block mt-5 text-sm text-muted-foreground hover:text-primary transition-colors"
           >
-            {isAr ? "أو راسلنا على واتساب" : "Or message us on WhatsApp"}
+            {isAr ? "أو راسلني على واتساب" : "Or message me on WhatsApp"}
           </a>
         </div>
       </section>

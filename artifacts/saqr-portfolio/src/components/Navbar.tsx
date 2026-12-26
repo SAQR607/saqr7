@@ -8,25 +8,25 @@ import { Button } from "@/components/ui/button";
 import Logo from "@/components/Logo";
 
 /**
- * Primary navigation — B2B commercial journey first (spec §9.1):
- * Home · Services · Projects · How We Work · Insights · About · Contact
- * Secondary learning: Courses · Live Training · Learning (student dashboard)
- * Primary CTA: "Discuss your project" → /contact
+ * Primary navigation — SAQR is Ibrahim Ahmed's personal brand (correction
+ * phase, 2026-12-26): education leads, services stay one click away.
+ * Home · Courses · Live Training · Services · Projects · Articles · About · Contact
+ * Primary CTA: "Browse courses" → /courses
  */
 const primaryLinks = (lang: "ar" | "en") => [
   { to: "/", label: lang === "ar" ? "الرئيسية" : "Home" },
+  { to: "/courses", label: lang === "ar" ? "الدورات" : "Courses" },
+  { to: "/live-training", label: lang === "ar" ? "التدريب المباشر" : "Live Training" },
   { to: "/services", label: lang === "ar" ? "الخدمات" : "Services" },
   { to: "/projects", label: lang === "ar" ? "المشاريع" : "Projects" },
-  { to: "/process", label: lang === "ar" ? "كيف نعمل" : "How We Work" },
-  { to: "/blog", label: lang === "ar" ? "الرؤى" : "Insights" },
-  { to: "/about", label: lang === "ar" ? "من نحن" : "About" },
+  { to: "/blog", label: lang === "ar" ? "المقالات" : "Articles" },
+  { to: "/about", label: lang === "ar" ? "من أنا" : "About" },
   { to: "/contact", label: lang === "ar" ? "تواصل" : "Contact" },
 ];
 
 const learningLinks = (lang: "ar" | "en") => [
-  { to: "/courses", label: lang === "ar" ? "الدورات" : "Courses" },
-  { to: "/live-training", label: lang === "ar" ? "التدريب المباشر" : "Live Training" },
-  { to: "/dashboard", label: lang === "ar" ? "التعلّم" : "Learning" },
+  { to: "/consultations", label: lang === "ar" ? "الاستشارات والحجز" : "Consultations & booking" },
+  { to: "/dashboard", label: lang === "ar" ? "لوحة الطالب" : "Student dashboard" },
 ];
 
 export default function Navbar() {
@@ -65,7 +65,7 @@ export default function Navbar() {
   }, [location]);
 
   const isDark = mounted && (resolvedTheme ?? theme) === "dark";
-  const cta = lang === "ar" ? "ناقش مشروعك" : "Discuss your project";
+  const cta = lang === "ar" ? "تصفّح الدورات" : "Browse courses";
 
   return (
     <motion.header
@@ -110,7 +110,7 @@ export default function Navbar() {
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             <Button asChild size="sm" className="text-sm px-4 font-semibold u-btn">
-              <Link to="/contact">{cta}</Link>
+              <Link to="/courses">{cta}</Link>
             </Button>
           </div>
 
@@ -186,7 +186,7 @@ export default function Navbar() {
               </nav>
               <div className="pt-3 border-t border-border">
                 <Button asChild className="w-full font-semibold u-btn">
-                  <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
+                  <Link to="/courses" onClick={() => setIsMobileMenuOpen(false)}>
                     {cta}
                   </Link>
                 </Button>

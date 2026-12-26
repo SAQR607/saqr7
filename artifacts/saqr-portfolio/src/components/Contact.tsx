@@ -241,7 +241,7 @@ export default function Contact() {
               type="submit"
               disabled={status === "loading" || status === "success"}
               size="lg"
-              className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 h-14 text-base mt-2 w-full"
+              className="u-btn bg-primary text-primary-foreground hover:bg-primary/90 h-14 text-base mt-2 w-full"
             >
               {status === "loading" ? t.contact.loadingBtn : t.contact.submitBtn}
             </Button>

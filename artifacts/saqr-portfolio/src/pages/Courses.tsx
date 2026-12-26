@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, Video, BookOpen } from "lucide-react";
+import EmptyState from "@/components/EmptyState";
 
 type CourseListItem = {
   id: string;
@@ -30,7 +31,7 @@ export default function Courses() {
         if (!res.ok) throw new Error("bad_status");
         return res.json() as Promise<{ courses: CourseListItem[] }>;
       })
-      .then((data) => setItems(data.courses))
+      .then((data) => setItems(data.courses ?? []))
       .catch(() => setError(true));
   };
 
@@ -65,13 +66,20 @@ export default function Courses() {
         </div>
       )}
       {items?.length === 0 && (
-        <div className="text-center space-y-4 py-16">
-          <p className="text-muted-foreground">{c.empty}</p>
-          {/* CRO: empty catalog is a dead end — offer the live alternative. */}
-          <Button variant="outline" onClick={() => navigate("/consultations")}>
-            {lang === "ar" ? "احجز استشارة بدلاً من ذلك" : "Book a consultation instead"}
+        <EmptyState
+          icon={BookOpen}
+          title={c.heading}
+          body={lang === "ar"
+            ? "أعمل حاليًا على دوراتي المسجّلة. في هذه الأثناء يمكنك الانضمام إلى تدريب مباشر قادم، أو حجز استشارة فردية لمناقشة هدفك التعليمي."
+            : "I'm currently preparing my recorded courses. Meanwhile, join an upcoming live training, or book a 1-on-1 consultation to talk through your learning goal."}
+        >
+          <Button onClick={() => navigate("/live-training")}>
+            {lang === "ar" ? "التدريب المباشر القادم" : "Upcoming live training"}
           </Button>
-        </div>
+          <Button variant="outline" onClick={() => navigate("/consultations")}>
+            {lang === "ar" ? "احجز استشارة" : "Book a consultation"}
+          </Button>
+        </EmptyState>
       )}
       {items && items.length > 0 && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

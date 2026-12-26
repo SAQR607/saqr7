@@ -13,7 +13,7 @@ const UPDATED = "2026-12-08";
 const EN: LegalSection[] = [
   {
     heading: "Who we are",
-    body: `These terms govern your use of saqr7.tech (the "Platform"), operated by SAQR ("we"). By creating an account or purchasing anything on the Platform you agree to them.`,
+    body: `These terms govern your use of saqr7.tech (the "Platform"), operated by Ibrahim Ahmed (SAQR) ("we"). By creating an account or purchasing anything on the Platform you agree to them.`,
   },
   {
     heading: "Accounts",
@@ -38,7 +38,7 @@ Consultations are confirmed once the due amount (deposit or full price) is paid.
   },
   {
     heading: "Content and intellectual property",
-    body: `Platform content (courses, videos, articles, branding) belongs to SAQR or its licensors. Student questions and support messages remain yours but may be used to improve the Platform.`,
+    body: `Platform content (courses, videos, articles, branding) belongs to Ibrahim Ahmed (SAQR) or his licensors. Student questions and support messages remain yours but may be used to improve the Platform.`,
   },
   {
     heading: "Liability and changes",
@@ -49,7 +49,7 @@ Consultations are confirmed once the due amount (deposit or full price) is paid.
 const AR: LegalSection[] = [
   {
     heading: "من نحن",
-    body: `تحكم هذه الشروط استخدامك لموقع saqr7.tech ("المنصة") التابع لـ SAQR (صقر). بإنشائك حسابًا أو شرائك أي شيء من المنصة فإنك توافق عليها.`,
+    body: `تحكم هذه الشروط استخدامك لموقع saqr7.tech ("المنصة") التابع لإبراهيم أحمد (صقر). بإنشائك حسابًا أو شرائك أي شيء من المنصة فإنك توافق عليها.`,
   },
   {
     heading: "الحسابات",
@@ -74,7 +74,7 @@ const AR: LegalSection[] = [
   },
   {
     heading: "المحتوى والملكية الفكرية",
-    body: `محتوى المنصة (الدورات والفيديوهات والمقالات والهوية) ملك لـ SAQR (صقر) أو مرخّصيه. أسئلة الطلاب ورسائل الدعم تبقى ملكك لكن يجوز استخدامها لتحسين المنصة.`,
+    body: `محتوى المنصة (الدورات والفيديوهات والمقالات والهوية) ملك لإبراهيم أحمد (صقر) أو مرخّصيه. أسئلة الطلاب ورسائل الدعم تبقى ملكك لكن يجوز استخدامها لتحسين المنصة.`,
   },
   {
     heading: "المسؤولية والتعديلات",

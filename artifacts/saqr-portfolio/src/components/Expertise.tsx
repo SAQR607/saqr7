@@ -9,11 +9,13 @@ const iconMap: Record<string, LucideIcon> = {
   Code2, Zap, GraduationCap, Building2,
 };
 
+// All cards use the primary style: the alternating `text-secondary` variant
+// rendered near-invisible on light surfaces (correction-phase audit).
 const cardStyles = [
-  { border: "hover:border-primary/40",   icon: "text-primary bg-primary/10",    tag: "bg-primary/8 text-primary/80" },
-  { border: "hover:border-secondary/40", icon: "text-secondary bg-secondary/10", tag: "bg-secondary/8 text-secondary/80" },
-  { border: "hover:border-primary/40",   icon: "text-primary bg-primary/10",    tag: "bg-primary/8 text-primary/80" },
-  { border: "hover:border-secondary/40", icon: "text-secondary bg-secondary/10", tag: "bg-secondary/8 text-secondary/80" },
+  { border: "hover:border-primary/40", icon: "text-primary bg-primary/10", tag: "bg-primary/8 text-primary/80" },
+  { border: "hover:border-primary/40", icon: "text-primary bg-primary/10", tag: "bg-primary/8 text-primary/80" },
+  { border: "hover:border-primary/40", icon: "text-primary bg-primary/10", tag: "bg-primary/8 text-primary/80" },
+  { border: "hover:border-primary/40", icon: "text-primary bg-primary/10", tag: "bg-primary/8 text-primary/80" },
 ];
 
 export default function Expertise() {

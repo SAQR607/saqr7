@@ -18,13 +18,13 @@ export default function CTA() {
         </h2>
         <p className="text-muted-foreground mb-7 leading-relaxed">
           {isAr
-            ? "أخبرنا بما تحاول تحقيقه — نرد بخطة أولية واضحة للخطوة التالية، بلا التزام."
-            : "Tell us what you are trying to achieve — we reply with a clear first-step plan, no obligation."}
+            ? "أخبرني بما تحاول تحقيقه — سأرد عليك بخطة واضحة للخطوة التالية، بلا أي التزام."
+            : "Tell me what you are trying to achieve — I'll reply with a clear plan for the next step, no obligation."}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" asChild className="h-12 px-6 font-semibold u-btn">
             <Link to="/contact" className="inline-flex items-center gap-2">
-              {isAr ? "ناقش مشروعك" : "Discuss your project"}
+              {isAr ? "ناقش مشروعك معي" : "Discuss your project with me"}
               <Arrow className="h-4 w-4" aria-hidden />
             </Link>
           </Button>

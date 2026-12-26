@@ -19,12 +19,12 @@ export default function Services() {
       <div className="max-w-3xl mb-12">
         <p className="u-label mb-4">{isAr ? "خدمات SAQR" : "SAQR services"}</p>
         <h1 className="u-display" style={{ fontSize: "clamp(2rem, 4.5vw, 3.25rem)" }}>
-          {isAr ? "نساعد شركتك تفهم وتبني وتربط وتؤتمت أنظمتها." : "We help your business understand, build, connect and automate its systems."}
+          {isAr ? "أساعدك تفهم وتبني وتربط وتؤتمت أنظمتك." : "I help you understand, build, connect and automate your systems."}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
           {isAr
-            ? "ست قدرات أساسية، كل واحدة تبدأ بفهم احتياج عملك. اختر ما يناسب مشكلتك — أو ناقشها معنا أولًا."
-            : "Six core capabilities, each starting from an understanding of your business need. Pick what fits your problem — or discuss it with us first."}
+            ? "أنا إبراهيم أحمد، وهذه الخدمات أقدّمها بنفسي. ست قدرات أساسية، كل واحدة تبدأ بفهم احتياج عملك — اختر ما يناسب مشكلتك، أو ناقشها معي أولًا."
+            : "I'm Ibrahim Ahmed, and I deliver these services personally. Six core capabilities, each starting from an understanding of your business need — pick what fits your problem, or discuss it with me first."}
         </p>
       </div>
 

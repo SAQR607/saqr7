@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, ExternalLink, RefreshCw, FolderGit2 } from "lucide-react";
+import EmptyState from "@/components/EmptyState";
+import { Link } from "wouter";
 import { useLanguage } from "@/i18n";
 import SimplePage from "@/components/SimplePage";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,7 +30,7 @@ export default function Projects() {
     setError(false);
     setProjects(null);
     api<{ projects: Project[] }>("/api/projects")
-      .then((d) => setProjects(d.projects))
+      .then((d) => setProjects(d.projects ?? []))
       .catch(() => setError(true));
   };
 
@@ -59,11 +61,20 @@ export default function Projects() {
         )}
 
         {projects?.length === 0 && (
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-3 text-muted-foreground text-sm">
-              <FolderGit2 className="size-4" /> {p.empty}
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={FolderGit2}
+            title={p.heading}
+            body={lang === "ar"
+              ? "أنشر هنا مشاريع حقيقية بنيتها لعملائي وطلابي عند اكتمالها. يمكنك الاطلاع على الخدمات التي أقدمها، أو مراسلتي لمناقشة مشروعك."
+              : "I publish real projects I've built for clients and students here as they ship. Meanwhile, see the services I offer — or message me about your project."}
+          >
+            <Button asChild>
+              <Link href="/services">{lang === "ar" ? "استكشف الخدمات" : "Explore services"}</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/contact">{lang === "ar" ? "ناقش مشروعك" : "Discuss your project"}</Link>
+            </Button>
+          </EmptyState>
         )}
 
         {projects && projects.length > 0 && (
