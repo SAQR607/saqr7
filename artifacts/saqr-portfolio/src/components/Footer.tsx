@@ -50,7 +50,7 @@ export default function Footer() {
                 ? "أنا إبراهيم أحمد — صقر علامتي الشخصية. أدرّس البرمجة والأتمتة بالعربية والإنجليزية، وأبني أنظمة لعملائي بنفسي."
                 : "I'm Ibrahim Ahmed — SAQR is my personal brand. I teach programming and automation in Arabic and English, and build systems for clients myself."}
             </p>
-            <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-sm text-muted-foreground">
               <a href={`mailto:${siteConfig.email}`} className="hover:text-primary transition-colors inline-flex items-center gap-1.5">
                 <Mail className="w-4 h-4" aria-hidden />
                 {isAr ? "البريد" : "Email"}
