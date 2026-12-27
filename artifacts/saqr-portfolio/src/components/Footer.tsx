@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useLanguage } from "@/i18n";
 import { siteConfig } from "@/config/siteConfig";
-import { Linkedin, Mail, Github } from "lucide-react";
+import { Linkedin, Mail, Github, Phone, MapPin } from "lucide-react";
 import Logo from "@/components/Logo";
 
 /** Global footer — SAQR is Ibrahim Ahmed's personal brand; education leads. */
@@ -63,6 +63,14 @@ export default function Footer() {
                 <Github className="w-4 h-4" aria-hidden />
                 GitHub
               </a>
+              <a href={`tel:${siteConfig.phoneInternational}`} dir="ltr" className="hover:text-primary transition-colors inline-flex items-center gap-1.5">
+                <Phone className="w-4 h-4" aria-hidden />
+                {isAr ? siteConfig.phoneDisplayAr : siteConfig.phoneDisplayEn}
+              </a>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-4 h-4" aria-hidden />
+                {isAr ? siteConfig.address.ar : siteConfig.address.en}
+              </span>
             </div>
           </div>
 

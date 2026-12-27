@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useLanguage } from "@/i18n";
 import { siteConfig } from "@/config/siteConfig";
 import { Button } from "@/components/ui/button";
-import { Mail, MessageCircle, Linkedin } from "lucide-react";
+import { Mail, MessageCircle, Linkedin, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 type FormData = {
@@ -23,7 +23,7 @@ function isValidEmail(v: string) {
 }
 
 export default function Contact() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { toast } = useToast();
 
   const [form, setForm] = useState<FormData>({
@@ -266,6 +266,13 @@ export default function Contact() {
               >
                 <Linkedin className="w-3.5 h-3.5" />
                 {t.contact.linkedinBtn}
+              </a>
+              <a
+                href={`tel:${siteConfig.phoneInternational}`}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden />
+                <span dir="ltr">{lang === "ar" ? siteConfig.phoneDisplayAr : siteConfig.phoneDisplayEn}</span>
               </a>
               <button
                 type="button"
